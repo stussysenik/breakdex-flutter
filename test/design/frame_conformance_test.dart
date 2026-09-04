@@ -81,7 +81,7 @@ const _onFrame = <String, String>{
   'lib/features/battle/battle_screen.dart':
       'fill form — one screenful, timer above and rating row below; guarded '
       'while a battle is active',
-  'lib/core/navigation/app_router.dart':
+  'lib/app/router.dart':
       'default form — the web degradation for /video-editor is a screen, and '
       'its empty AppBar was only ever a way back; the redirect surface stopped '
       'building a Scaffold, because a frame between two routes is not a screen',
@@ -145,9 +145,15 @@ const _frameless = <String, String>{
   'lib/dev/dev_preview_gallery.dart':
       'a wall of framed screens; same ruling as the harness it lists. Its title '
       'and brightness switch are content, because a band here frames the frames.',
-  'lib/main.dart':
-      'the boot-failure surface: it exists precisely when the app did not, so '
-      'there is no shell, no router and no frame to build it from.',
+  // The root app widget's boot-gate overlay: while core gates are clearing it
+  // shows a determinate splash (progress + ETA), and once the shell is ready it
+  // renders the framed app. It exists before the frame does, so it has no
+  // bands. main.dart used to own this surface; it now holds only the boot
+  // sequence, so the ruling moved to lib/app/app.dart.
+  'lib/app/app.dart':
+      'the boot-gate splash: it renders before the shell exists, showing a '
+      'determinate progress surface, then hands off to the framed app — no '
+      'bands, because there is no frame yet to hang them from.',
 
   // Ruled 2026-08-01 (§4.4 batch 3). An editor is not a screen: it is a
   // full-bleed surface that owns a video and holds unsaved work, and its bar
