@@ -5,12 +5,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:breakdex/core/database/daos/combos_dao.dart';
 import 'package:breakdex/core/database/database.dart';
-import 'package:breakdex/core/models/library_sort.dart';
+import 'package:breakdex/features/moves/domain/library_sort.dart';
 import 'package:breakdex/core/providers.dart';
 import 'package:breakdex/core/services/appwrite_auth_providers.dart';
 import 'package:breakdex/core/services/appwrite_auth_service.dart';
 import 'package:breakdex/core/services/settings_service.dart';
-import 'package:breakdex/features/move_list/move_list_screen.dart';
+import 'package:breakdex/features/moves/screens/move_list_screen.dart';
 import 'package:breakdex/l10n/gen/app_localizations.dart';
 
 /// Task 5.3 — the tile's cloud affordance must track *protection*, not

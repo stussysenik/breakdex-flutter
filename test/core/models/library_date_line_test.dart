@@ -1,4 +1,4 @@
-import 'package:breakdex/core/models/library_date_line.dart';
+import 'package:breakdex/features/moves/domain/library_date_line.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:breakdex/core/design/spacing.dart';
 import 'package:breakdex/core/navigation/morph_page.dart';
 import 'package:breakdex/core/services/settings_service.dart';
-import 'package:breakdex/features/add/add_screen.dart';
+import 'package:breakdex/features/moves/screens/add_screen.dart';
 import 'package:breakdex/l10n/gen/app_localizations.dart';
 import 'package:breakdex/shared/widgets/app_morph.dart';
 import 'package:breakdex/shared/widgets/app_row.dart';

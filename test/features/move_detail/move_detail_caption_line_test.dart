@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:breakdex/core/models/move_detail_caption.dart';
-import 'package:breakdex/features/move_detail/widgets/move_detail_caption_line.dart';
+import 'package:breakdex/features/moves/domain/move_detail_caption.dart';
+import 'package:breakdex/features/moves/widgets/move_detail_caption_line.dart';
 import 'package:breakdex/l10n/gen/app_localizations.dart';
 
 /// The caption slot as the detail screen actually renders it.

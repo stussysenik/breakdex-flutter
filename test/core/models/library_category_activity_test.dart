@@ -1,5 +1,5 @@
 import 'package:breakdex/core/database/database.dart';
-import 'package:breakdex/core/models/library_category_activity.dart';
+import 'package:breakdex/features/moves/domain/library_category_activity.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Move _move({

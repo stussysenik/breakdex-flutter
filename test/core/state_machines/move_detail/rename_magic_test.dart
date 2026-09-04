@@ -7,8 +7,8 @@ import 'package:drift/drift.dart' show Value;
 import 'dart:io';
 
 import 'package:breakdex/core/database/database.dart';
-import 'package:breakdex/core/state_machines/move_detail/provider.dart';
-import 'package:breakdex/core/state_machines/move_detail/event.dart';
+import 'package:breakdex/features/moves/state/move_detail/provider.dart';
+import 'package:breakdex/features/moves/state/move_detail/event.dart';
 import 'package:breakdex/core/services/video_path_resolver.dart';
 import 'package:breakdex/core/services/reviewable_naming_service.dart';
 import 'package:breakdex/core/providers.dart';

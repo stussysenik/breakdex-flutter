@@ -2,7 +2,7 @@ import 'package:breakdex/core/design/icons.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:breakdex/features/instax_viewer/instax_viewer_screen.dart';
+import 'package:breakdex/features/moves/instax_viewer/instax_viewer_screen.dart';
 
 void main() {
   group('InstaxMode', () {

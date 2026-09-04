@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:breakdex/features/move_list/move_list_screen.dart';
+import 'package:breakdex/features/moves/screens/move_list_screen.dart';
 
 void main() {
   test('view modes are declared in the fixed cycle order glance → scan → study', () {

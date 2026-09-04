@@ -1,6 +1,6 @@
 import 'package:breakdex/core/database/daos/combos_dao.dart';
 import 'package:breakdex/core/database/database.dart';
-import 'package:breakdex/core/models/library_sort.dart';
+import 'package:breakdex/features/moves/domain/library_sort.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 DateTime _at(final int day) => DateTime(2026, 1, day);

@@ -1,4 +1,4 @@
-import 'package:breakdex/core/models/move_detail_caption.dart';
+import 'package:breakdex/features/moves/domain/move_detail_caption.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The caption slot under a move's name on the detail screen.

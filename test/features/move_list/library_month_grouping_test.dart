@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:breakdex/core/models/library_sort.dart';
-import 'package:breakdex/features/move_list/move_list_screen.dart';
+import 'package:breakdex/features/moves/domain/library_sort.dart';
+import 'package:breakdex/features/moves/screens/move_list_screen.dart';
 import 'package:breakdex/l10n/gen/app_localizations.dart';
 
 /// Drives the month headers directly instead of pumping the library screen,

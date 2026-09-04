@@ -1,6 +1,6 @@
 import 'package:breakdex/core/database/database.dart';
-import 'package:breakdex/core/models/library_sort.dart';
-import 'package:breakdex/features/move_list/widgets/library_date_line_format.dart';
+import 'package:breakdex/features/moves/domain/library_sort.dart';
+import 'package:breakdex/features/moves/widgets/library_date_line_format.dart';
 import 'package:breakdex/l10n/gen/app_localizations.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';

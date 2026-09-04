@@ -8,7 +8,7 @@ import 'package:uuid/uuid.dart';
 import 'package:breakdex/core/data/repositories.dart';
 import 'package:breakdex/core/database/database.dart';
 import 'package:breakdex/core/database/daos/fsrs_cards_dao.dart';
-import 'package:breakdex/core/models/move_creation.dart';
+import 'package:breakdex/features/moves/domain/move_creation.dart';
 import 'package:breakdex/core/services/reviewable_naming_service.dart';
 import 'package:breakdex/core/services/video_path_resolver.dart';
 import 'package:breakdex/core/services/blackbox_service.dart';

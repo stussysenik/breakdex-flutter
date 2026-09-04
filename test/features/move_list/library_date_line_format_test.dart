@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:breakdex/features/move_list/widgets/library_date_line_format.dart';
+import 'package:breakdex/features/moves/widgets/library_date_line_format.dart';
 import 'package:breakdex/l10n/gen/app_localizations.dart';
 
 /// Exercises the formatter through a real localized context — the classifier

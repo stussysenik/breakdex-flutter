@@ -5,7 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:breakdex/core/design/layout.dart';
 import 'package:breakdex/core/services/settings_service.dart';
-import 'package:breakdex/features/add/add_screen.dart';
+import 'package:breakdex/features/moves/screens/add_screen.dart';
 import 'package:breakdex/l10n/gen/app_localizations.dart';
 
 /// Any text node longer than this reads as a helper/instructional sentence

@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:breakdex/features/video_editor/trim_timeline_math.dart';
+import 'package:breakdex/features/moves/video_editor/trim_timeline_math.dart';
 
 void main() {
   group('snapNormalizedToDuration', () {

@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:breakdex/core/services/native_video_export.dart';
-import 'package:breakdex/features/video_editor/video_edit_geometry.dart';
-import 'package:breakdex/features/video_editor/trim_timeline_math.dart';
+import 'package:breakdex/features/moves/video_editor/video_edit_geometry.dart';
+import 'package:breakdex/features/moves/video_editor/trim_timeline_math.dart';
 
 /// Unit tests for the video editor logic and export progress model.
 ///

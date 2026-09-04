@@ -10,8 +10,8 @@ import 'package:breakdex/core/database/database.dart';
 import 'package:breakdex/core/providers.dart';
 import 'package:breakdex/core/services/categories_service.dart';
 import 'package:breakdex/core/services/settings_service.dart';
-import 'package:breakdex/features/move_category/move_category_screen.dart';
-import 'package:breakdex/features/move_list/widgets/library_date_line_format.dart';
+import 'package:breakdex/features/moves/screens/move_category_screen.dart';
+import 'package:breakdex/features/moves/widgets/library_date_line_format.dart';
 import 'package:breakdex/l10n/gen/app_localizations.dart';
 
 /// What 4.2 wires up: the category grid orders by most-recent activity, each

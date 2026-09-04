@@ -2,9 +2,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:breakdex/core/models/library_sort.dart';
+import 'package:breakdex/features/moves/domain/library_sort.dart';
 import 'package:breakdex/core/services/settings_service.dart';
-import 'package:breakdex/features/move_list/move_list_screen.dart';
+import 'package:breakdex/features/moves/screens/move_list_screen.dart';
 
 /// Builds a container whose SharedPreferences start from [stored], mirroring a
 /// launch against an existing preferences file.

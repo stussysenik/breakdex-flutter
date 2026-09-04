@@ -7,7 +7,7 @@ import 'package:flutter/widgets.dart';
 import 'package:breakdex/core/data/repositories.dart';
 import 'package:breakdex/core/database/daos/moves_dao.dart';
 import 'package:breakdex/core/database/database.dart';
-import 'package:breakdex/core/models/move_archive_reason.dart';
+import 'package:breakdex/features/moves/domain/move_archive_reason.dart';
 import 'package:breakdex/core/models/reviewable_item.dart';
 import 'package:breakdex/core/services/media_cleanup_service.dart';
 import 'package:breakdex/core/services/native_video_album.dart';

@@ -5,10 +5,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:breakdex/core/database/database.dart';
-import 'package:breakdex/core/models/library_sort.dart';
+import 'package:breakdex/features/moves/domain/library_sort.dart';
 import 'package:breakdex/core/providers.dart';
 import 'package:breakdex/core/services/settings_service.dart';
-import 'package:breakdex/features/move_list/move_list_screen.dart';
+import 'package:breakdex/features/moves/screens/move_list_screen.dart';
 
 /// Drives the library's derivation providers against a real in-memory database
 /// — the same path the screen reads — without pumping a widget, since live

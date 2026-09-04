@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:breakdex/core/data/drift_repositories.dart';
 import 'package:breakdex/core/database/database.dart';
-import 'package:breakdex/core/models/move_archive_reason.dart';
+import 'package:breakdex/features/moves/domain/move_archive_reason.dart';
 import 'package:breakdex/core/services/managed_album_reconciliation_service.dart';
 import 'package:breakdex/core/services/media_cleanup_service.dart';
 import 'package:breakdex/core/services/native_video_album.dart';
