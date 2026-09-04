@@ -501,6 +501,71 @@ To ensure services are easily discoverable and to prevent monolithic dependency 
 3. **No Feature-Scattering:** Do not hide core service providers inside `lib/features/*/providers/` (like the misplaced `achievementServiceProvider`).
 4. **Deprecate the Monolith:** Stop appending new providers to the massive 600+ line `lib/core/providers.dart`. Colocate them instead.
 
+## Feature colocation — where code goes
+
+Introduced 2026-09-04 (colocation migration). The codebase is **feature-first**:
+every feature owns all of its code in one folder under `lib/features/<feature>/`.
+A contributor should never have to hunt across `core/`, `models/`, and three
+different feature folders to change one screen.
+
+### The layout
+
+```
+lib/features/<feature>/
+  screens/      # top-level route widgets (one file per route)
+  widgets/      # feature-internal components (dumb, dispatch intents)
+  providers/    # Riverpod providers for this feature ONLY
+  state/        # state machines (Machine<S,E>), blocs, events, state
+  domain/       # feature-owned data types, enums, invariants
+```
+
+Not every feature needs every subfolder — use only what the feature actually
+has. A small feature may be a single `foo_screen.dart`. A large one (see
+`features/moves/`) fills all five. **The rule is colocation, not depth.**
+
+### The decision tree — "where does this new code go?"
+
+1. **Does it serve exactly one feature?** → it lives in that feature's folder,
+   in the matching subfolder. A `MoveDetail` caption widget →
+   `features/moves/widgets/`. A combo domain type → `features/combos/domain/`.
+2. **Is it imported by 3+ unrelated features with no domain concept of its own?**
+   → `lib/core/` (design, platform, database infra, sync engine, nav
+   primitives, pure utils). If you can name the feature it serves, it does NOT
+   qualify.
+3. **Is it a Riverpod provider?** → colocate it in the SAME file as the thing
+   it provides (service file, or the feature's `providers/` folder). Never append
+   to the `lib/core/providers.dart` monolith.
+4. **Is it a truly cross-cutting UI primitive (button, dialog, nav shell)?**
+   → `lib/shared/widgets/`. Prove 3+ unrelated features use it first.
+
+### What stays in `lib/core/`
+
+`core/` is the **kernel**, not a dumping ground. It holds only:
+- `design/` — tokens, color roles, icons, theme (the design system)
+- `platform/` — native/web/io abstractions
+- `database/` — Drift DB, tables, DAOs (infra, not domain)
+- `sync/` — sync engine: backends, codecs, transport
+- `navigation/` — `AppScreen`, bands, morph page, route observer
+- `utils/` — pure functions (clock, time format, diagnostics)
+
+If a `core/` file is feature-specific, it is a straggler — move it to its feature.
+
+### Tests colocate
+
+A test lives next to the code it tests:
+`features/moves/state/move_detail/machine_test.dart`. The `test/` mirror is
+being folded into `lib/` co-location; until then, mirror the `lib/` feature path
+under `test/`.
+
+### Why
+
+Contribution friction was the defect: a programmer opening the repo could not
+tell where to put code or where a feature's logic actually lived. Colocation
+makes the data→state→UI pipeline visible inside one folder, matches the
+XState/Effect.ts compositional speed the product needs, and keeps `core/` a
+thin, honest kernel. A feature you can't find in one folder is a feature you
+can't change safely.
+
 ## Where to look
 
 - **Backlog / sequencing:** root `ROADMAP.md` → "Backlog — OpenSpec change order (D8)".
