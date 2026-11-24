@@ -1,5 +1,9 @@
 # Complete Feature Colocation
 
+> **Superseded 2026-11-24.** `define-product-architecture` is the umbrella change. This change's
+> feature sweeps are folded in as its Phase 4; its Phase 0 ratchet stays landed and credited.
+> `openspec validate` on this change is no longer the queue gate — validate the umbrella instead.
+
 ## Summary
 
 Finish the colocation migration ruled 2026-09-04 in `CLAUDE.md` §"Feature colocation": every
