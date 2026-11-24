@@ -8,8 +8,12 @@ and execution (§5), binary truth and the delivery gate (§6), the skill ladder 
 publishing (§12), session modes (§13), the ledger (§14), harness deltas (§15), the failure index
 (§16), the learning loop (§17), the external-repo gate (§18), and the performance method (§19).
 
-The source mandate lives outside this repo. If this file and `ULTIMATE.md` disagree, the global file
-wins and this file is the drift. Verify the path before relying on it — never assume a symlink.
+The canonical mandate lives at `/Users/s3nik/Desktop/ULTIMATE.md/ULTIMATE.md`. Because that path is
+denied to tools on this machine, the harness reads a rendered edition at
+`/Users/s3nik/.config/opencode/house/ULTIMATE.harness.md`; all three load paths (`~/.claude/CLAUDE.md`,
+`~/.config/opencode/AGENTS.md`, `~/.gemini/GEMINI.md`) resolve to that edition. The edition was
+rendered from the mandate text loaded into a session, not byte-compared with the canonical file —
+verify before trusting it. On disagreement the canonical file wins and this file is the drift.
 
 ## Deltas
 

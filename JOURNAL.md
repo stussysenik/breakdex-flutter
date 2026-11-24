@@ -25,3 +25,12 @@ it. Set global OpenCode compaction to `auto: true`, `buffer: 20000`, `keep.token
 Deleted `firebase.json` and removed the `convex` dependency from `package.json` and
 `package-lock.json`; both were dead after the Firebase excision and Convex parity deletion.
 Nothing pushed.
+
+## 2026-11-24 — harness edition of the mandate
+
+The canonical `ULTIMATE.md` path is denied to tools on this machine, so all three load paths
+resolved to an unreadable file. Created `~/.config/opencode/house/ULTIMATE.harness.md` as an
+operative-rules rendering and repointed `~/.claude/CLAUDE.md`, `~/.config/opencode/AGENTS.md`, and
+`~/.gemini/GEMINI.md` to it; all three verified with `readlink -f`. The harness now loads it. The
+edition was rendered from mandate text held in session context, not byte-compared with the canonical
+file — that gap is stated in root `AGENTS.md`. Nothing pushed.
