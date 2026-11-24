@@ -22,6 +22,13 @@ three consumers must know it.
 | Convex Cloud charges per developer; self-host breaks even near $1k/mo cloud bill | https://www.convex.dev/pricing ; https://convex-in-prod.dev/posts/self-hosted-roi-lessons-configuration/ |
 | Appwrite is permissively licensed, self-hostable, has Dart functions and first-party auth | https://appwrite.io/alternative-to/convex.md |
 | Appwrite lacks transactions and automatic reactivity | https://www.convex.dev/compare/appwrite (vendor source, directionally corroborated by https://whichdb.com/compare/appwrite-vs-convex) |
+| Solo constraint: operational burden dominates; cognitive load is the budget | https://thehandbook.ai/blog/pick-a-stack-you-can-run-alone ; https://www.webcraftlabz.com/blog/solo-saas-stack |
+| Full cost of self-hosting includes upgrades, restore drills, alerting, and opportunity time | https://kayed.dev/articles/self-hosting-vs-managed-services |
+| Backups need RPO/RTO, an off-platform copy, and a tested restore every 60–90 days | https://indiefounder.me/engineering/database-backups-and-disaster-recovery-for-solo-saas/ |
+| Local-first server owns identity, authz, relay, and cross-user read model | https://tiarebalbi.com/en/blog/local-first-server-sync-relay-architecture |
+| Merge vs refuse must be decided per collection; entitlements/quota are refuse rows | https://loro.dev/blog/crdt-is-not-enough |
+| Convex has no first-party Dart SDK; a third client state machine is "unlikely ~ever" | https://ship.convex.dev/requests/js7dcrtm07s6ysfk7t1m1w5tfs849t11 ; https://github.com/get-convex/convex-backend/issues/54 |
+| Community Dartvex is unofficial, 0.4.2, ~14 stars, tracks JS client 1.51.0 | https://github.com/AndreFrelicot/dartvex/ |
 
 **Provenance gap:** these external sources have no `docs/manual/READINGS.md` entry yet. A Scholar
 pass must record them before any resulting decision is promoted to `agreed` in `DECISIONS.md`.
@@ -47,6 +54,18 @@ field evidence and carries more weight on the reliability question.
    already justify it. A Convex adapter is Phase 5 only if the owner rules a vendor change.
 7. **Delete dead config with a gate.** `firebase.json` and the `convex` dependency are removed,
    and a conformance test fails if a future commit reintroduces either. A dead config is drift.
+8. **Merge or refuse, per collection.** LWW is a merge rule; it cannot refuse a write. The
+   `entitlements`, `invites`, and `appConfig` tables are server-authoritative refuse rows and do
+   not travel through client LWW. This is a correctness rule, not a preference.
+9. **Recovery is a product feature.** RPO/RTO are written down before retention is chosen; a
+   backup is only real after a restore drill. One off-platform encrypted copy protects against
+   account lockout, which is exactly the local-first risk the vendor swap is meant to mitigate.
+10. **Operate nothing you would not notice failing.** The minimum signals are grouped errors, an
+    external uptime check that touches the database, and backup-age alerts. The existing
+    `DiagnosticsLog` export already serves support questions; do not add a metrics pipeline.
+11. **Vendor count is a solo constraint.** Dart and TypeScript are already two production
+    languages; the studio is owner-only, not a second product. Adding Convex would add a third
+    vendor relationship and an unofficial SDK to a system whose data path already works.
 
 ## Trade-offs
 

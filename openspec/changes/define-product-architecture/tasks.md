@@ -49,6 +49,22 @@
   trusting validated types. Refactor no validation into internal helpers.
 - [ ] 3.5 Gate: generated-code drift check green, full `flutter test` and `web-mirror` tests green.
 
+## Phase 3A — Operations (solo owner, real user data)
+
+- [ ] 3.6 Write a merge/refuse table covering all fourteen Appwrite tables plus their Drift
+  counterparts. Mark `entitlements`, `invites`, and `appConfig` as server-authoritative refuse
+  rows. Add a conformance test that no refuse entity is pushed through `SyncBackend`.
+- [ ] 3.7 Define RPO and RTO in `docs/dev/RECOVERY.md`. Set daily retention 7–14 days, weekly
+  4–8 weeks, and one encrypted off-platform copy with separate credentials from the app runtime.
+- [ ] 3.8 Run a restore drill into an isolated instance from the most recent export. Measure data
+  age and elapsed recovery time, validate representative records, and record both in
+  `RECOVERY.md`. Set a 90-day repeat reminder.
+- [ ] 3.9 Add the minimum solo observability: grouped error alerts, an external uptime check on a
+  route that touches the database, and backup-failure/stale-backup alerts. Reuse the existing
+  `DiagnosticsLog` export for support questions; add no metrics pipeline.
+- [ ] 3.10 Adopt expand-contract migrations: additive step, dual-write/backfill, separate contract
+  release. Require a recorded pre-migration recovery point before any destructive schema change.
+
 ## Phase 4 — Feature colocation (folded in from `complete-feature-colocation`)
 
 - [ ] 4.1 `flashcard_review`: screens, state, domain, providers, and five moved providers; retarget

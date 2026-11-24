@@ -35,6 +35,34 @@ Owner's reopened question (2026-11-24): Convex was ruled out 2026-07-05, impleme
 parity, and deleted; it now "seems like a good option again." That is a one-way-door question and
 is recorded here as owner-gated, not silently decided.
 
+### Solo-operation lens
+
+The owner is the only developer and personally owns every user's data. That reorders the decision:
+
+- **Operational burden at low revenue is the dominant constraint**, not feature superiority. A
+  stack that is survivable with a team is fatal when one person is the team
+  (https://thehandbook.ai/blog/pick-a-stack-you-can-run-alone).
+- **Cognitive load is the real budget.** Vendor count and the number of failure modes held in one
+  head matter more than theoretical performance (https://www.webcraftlabz.com/blog/solo-saas-stack).
+- **Managed is usually correct for a solo builder**, because the premium buys someone else's
+  on-call, backups, and patching; the full cost includes upgrades, restore drills, alerting, and
+  opportunity time, not the invoice alone (https://kayed.dev/articles/self-hosting-vs-managed-services).
+- **A backup that has never been restored is an unverified claim.** Define RPO/RTO, keep an
+  off-platform copy, and run a restore drill every 60–90 days
+  (https://indiefounder.me/engineering/database-backups-and-disaster-recovery-for-solo-saas/).
+- **Local-first demotes the server to a secondary replica**, which makes the vendor swappable —
+  but the server still owns identity, authorization, store-and-forward, and the cross-user read
+  model the studio needs (https://tiarebalbi.com/en/blog/local-first-server-sync-relay-architecture).
+- **Not every collection is mergeable.** Documents merge; money, quotas, usernames, and
+  entitlements must be *refused* by a server-authoritative write path
+  (https://loro.dev/blog/crdt-is-not-enough). Breakdex's `entitlements` and `invites` tables are
+  refuse rows, not LWW rows — this is a real gap in the current everything-through-`SyncBackend`
+  design.
+- **Convex has no first-party Dart/Flutter client**, and its team has said a third client state
+  machine is "unlikely ~ever" (https://ship.convex.dev/requests/js7dcrtm07s6ysfk7t1m1w5tfs849t11).
+  The community options (Dartvex 0.4.2, ~14 stars, June 2026; `convex_flutter` via Rust FFI) are
+  not a safe foundation for one person holding production user data. Appwrite ships a Dart SDK.
+
 ## What Changes
 
 ### Track A — topology, one pass
@@ -70,6 +98,17 @@ is recorded here as owner-gated, not silently decided.
    tested implementation behind it, and add a conformance test that bans vendor imports outside
    the adapter directory. One adapter today is enough; the seam is justified by the ruled
    swap-ability, not by a second adapter today.
+5. **Classify every collection as merge or refuse** in a one-row-per-table decision table. Sync
+   entities use LWW + idempotency; `entitlements`, `invites`, and `appConfig` stay on a
+   server-authoritative write path and never accept client LWW.
+6. **Write the recovery contract**: RPO/RTO targets, daily plus weekly retention, an
+   off-platform encrypted copy of the database export, and a restore drill on a 90-day cadence.
+   Appwrite's managed backup is an input, not the whole plan.
+7. **Minimum observability a solo operator will read**: grouped error alerts, an external uptime
+   check on a route that touches the database, backup-failure and stale-backup alerts, and the
+   existing `DiagnosticsLog` export. Skip tracing and custom metrics pipelines.
+8. **Expand-contract migrations**: additive schema steps, dual-write/backfill, and a separate
+   contract release. A pre-migration recovery point is mandatory before any destructive change.
 
 ## Capabilities
 
@@ -77,6 +116,8 @@ is recorded here as owner-gated, not silently decided.
   artifacts are consolidated; dead config cannot return.
 - `contracts` (new): one wire schema feeds Dart and TypeScript; vendor imports stay inside the
   adapter seam; frontend replacement does not require a backend rewrite.
+- `operations` (new): merge/refuse classification, recovery targets with a proven restore,
+  minimal observability, and expand-contract migrations for user data.
 - `complete-feature-colocation` is folded in as Phase 4, not duplicated.
 
 ## Footprint estimate
@@ -88,6 +129,8 @@ is recorded here as owner-gated, not silently decided.
 | Backend files | `functions/` + root `appwrite.config.json` | `backend/functions/` + `backend/appwrite.config.json` |
 | Wire contract definitions | 0 shared schemas | 1 schema, 2 generated client surfaces |
 | Dead backend deps/config | 3 (`firebase.json`, `convex` in package.json + lock) | 0 |
+| Recovery runbook | absent | 1 with a proven restore drill |
+| Collections classified merge/refuse | 0 | 14 tables + Drift counterparts |
 | Features needing colocation sweep | 4 | 0 (Phase 4) |
 
 ## Non-goals
