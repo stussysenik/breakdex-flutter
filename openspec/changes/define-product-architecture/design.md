@@ -29,6 +29,11 @@ three consumers must know it.
 | Merge vs refuse must be decided per collection; entitlements/quota are refuse rows | https://loro.dev/blog/crdt-is-not-enough |
 | Convex has no first-party Dart SDK; a third client state machine is "unlikely ~ever" | https://ship.convex.dev/requests/js7dcrtm07s6ysfk7t1m1w5tfs849t11 ; https://github.com/get-convex/convex-backend/issues/54 |
 | Community Dartvex is unofficial, 0.4.2, ~14 stars, tracks JS client 1.51.0 | https://github.com/AndreFrelicot/dartvex/ |
+| Serverpod 4 has shared Dart models but experimental, postponed client offline sync | https://serverpod.dev/blog/serverpod-4 ; https://pub.dev/packages/serverpod/changelog |
+| Serverpod's primary protocol is generated RPC, not REST — poor fit for a second frontend | https://www.ottomancoder.medium.com/full-stack-dart-with-serverpod-is-ready-for-production-in-2026-839d85b32f19 |
+| Mature Flutter sync engine is PowerSync; Electric Cloud is winding down | https://stribog.com/blog/electricsql-powersync-automerge-local-first-sync-engine-sovereign |
+| Hand-roll an idempotent outbox when each row has one owner; conflict policy is per table | https://www.duskolicanin.com/blog/flutter-offline-first-field-tools-2026 |
+| Flutter web Wasm is production-ready; 3.50 adds content hashing; skwasm needs COOP/COEP | https://flutter.dev/blog/try-flutter-web-with-webassembly-week ; https://docs.flutter.dev/platform-integration/web/wasm |
 
 **Provenance gap:** these external sources have no `docs/manual/READINGS.md` entry yet. A Scholar
 pass must record them before any resulting decision is promoted to `agreed` in `DECISIONS.md`.
@@ -66,6 +71,16 @@ field evidence and carries more weight on the reliability question.
 11. **Vendor count is a solo constraint.** Dart and TypeScript are already two production
     languages; the studio is owner-only, not a second product. Adding Convex would add a third
     vendor relationship and an unofficial SDK to a system whose data path already works.
+12. **No sync-engine adoption.** Breakdex is private, single-user, and largely append-only; the
+    conflict rules are business rules that belong in tested Dart code. Serverpod's experimental
+    offline sync, PowerSync's cost, and Electric's cloud wind-down do not beat the shipped
+    outbox. Keep the `SyncBackend` seam; do not buy a replacement for it.
+13. **Conflict strategy is richer than merge/refuse.** LWW, additive merge, optimistic lock or
+    server refuse, and server-derived pull-only are four distinct rows in the decision table.
+    Choosing one per collection is a product decision, not a library default.
+14. **Web delivery is part of the architecture.** The product surface is Flutter Web; ship
+    `--wasm --web-content-hash`, keep the generated JS fallback, and set `Cross-Origin-Opener-Policy:
+    same-origin` plus `Cross-Origin-Embedder-Policy: credentialless` on the document response.
 
 ## Trade-offs
 

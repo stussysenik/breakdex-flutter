@@ -63,6 +63,31 @@ The owner is the only developer and personally owns every user's data. That reor
   The community options (Dartvex 0.4.2, ~14 stars, June 2026; `convex_flutter` via Rust FFI) are
   not a safe foundation for one person holding production user data. Appwrite ships a Dart SDK.
 
+### Flutter/Dart ecosystem evidence
+
+- **Serverpod 4** (Sept 2026) gives shared Dart models, generated typed clients, Postgres, and
+  managed Cloud from $5/mo — but its client SQLite offline sync is explicitly experimental and
+  was postponed from 4.1 because the sync protocol can still change
+  (https://serverpod.dev/blog/serverpod-4 , https://pub.dev/packages/serverpod/changelog). Its
+  primary protocol is its own RPC, not REST, which works against the Next.js studio.
+- **PowerSync** is the only mature Flutter sync engine, with a first-class Dart SDK and a Drift
+  integration still in beta; Pro starts at $49/mo. Electric Cloud is winding down after
+  Databricks acquired Electric (Aug 2026). For single-owner, mostly append-only data the evidence
+  favors a hand-rolled idempotent outbox — the conflict policy stays as testable product logic
+  (https://www.duskolicanin.com/blog/flutter-offline-first-field-tools-2026 ,
+  https://stribog.com/blog/electricsql-powersync-automerge-local-first-sync-engine-sovereign).
+- **Conflict strategy is per table, not per app**: LWW for settings, additive merge for events and
+  photo sets, optimistic locking for scarce resources, server merge or manual resolution for
+  prose (https://www.duskolicanin.com/blog/flutter-offline-first-field-tools-2026). This refines
+  the merge/refuse split into a four-strategy table.
+- **Flutter web Wasm is production-ready** (stabilized 3.22, 58% of apps compile unchanged, 2x
+  frame speed); Flutter 3.50 adds `--web-content-hash`, and multi-threaded skwasm needs COOP/COEP
+  headers (https://flutter.dev/blog/try-flutter-web-with-webassembly-week ,
+  https://docs.flutter.dev/platform-integration/web/wasm). Web is the ranked #1 product surface,
+  so delivery configuration is architecture, not an afterthought.
+- **PocketBase is pre-1.0 with an explicit warning against production-critical use** and a single
+  maintainer — not a safe home for real user data (https://thegtmdirectory.com/compare/pocketbase-vs-supabase).
+
 ## What Changes
 
 ### Track A — topology, one pass
@@ -98,9 +123,10 @@ The owner is the only developer and personally owns every user's data. That reor
    tested implementation behind it, and add a conformance test that bans vendor imports outside
    the adapter directory. One adapter today is enough; the seam is justified by the ruled
    swap-ability, not by a second adapter today.
-5. **Classify every collection as merge or refuse** in a one-row-per-table decision table. Sync
-   entities use LWW + idempotency; `entitlements`, `invites`, and `appConfig` stay on a
-   server-authoritative write path and never accept client LWW.
+5. **Classify every collection by conflict strategy** in a one-row-per-table decision table: LWW
+   (settings, names), additive merge (`reviewEvents`, note entries, media sets), optimistic
+   lock or refuse (`entitlements`, `invites`, `appConfig` — server-authoritative), and derived
+   pull-only (`fsrsCards`). No client LWW for refuse or derived rows.
 6. **Write the recovery contract**: RPO/RTO targets, daily plus weekly retention, an
    off-platform encrypted copy of the database export, and a restore drill on a 90-day cadence.
    Appwrite's managed backup is an input, not the whole plan.
@@ -109,6 +135,12 @@ The owner is the only developer and personally owns every user's data. That reor
    existing `DiagnosticsLog` export. Skip tracing and custom metrics pipelines.
 8. **Expand-contract migrations**: additive schema steps, dual-write/backfill, and a separate
    contract release. A pre-migration recovery point is mandatory before any destructive change.
+9. **Keep the hand-rolled outbox** — no PowerSync/Electric/Serverpod sync engine. Single-owner
+   private data plus business conflict rules are better as tested Dart logic than as a vendor's
+   default LWW. Serverpod's own offline sync is experimental and its RPC protocol does not serve
+   the Next.js studio.
+10. **Ship Flutter web as Wasm with the JS fallback and content hashing**, plus the COOP/COEP
+    headers multi-threaded renderer needs. The web surface is the product.
 
 ## Capabilities
 
@@ -116,8 +148,9 @@ The owner is the only developer and personally owns every user's data. That reor
   artifacts are consolidated; dead config cannot return.
 - `contracts` (new): one wire schema feeds Dart and TypeScript; vendor imports stay inside the
   adapter seam; frontend replacement does not require a backend rewrite.
-- `operations` (new): merge/refuse classification, recovery targets with a proven restore,
+- `operations` (new): per-collection conflict strategy, recovery targets with a proven restore,
   minimal observability, and expand-contract migrations for user data.
+- `web-delivery` (new): Wasm + JS dual build, content hashing, and cross-origin isolation headers.
 - `complete-feature-colocation` is folded in as Phase 4, not duplicated.
 
 ## Footprint estimate
@@ -130,7 +163,8 @@ The owner is the only developer and personally owns every user's data. That reor
 | Wire contract definitions | 0 shared schemas | 1 schema, 2 generated client surfaces |
 | Dead backend deps/config | 3 (`firebase.json`, `convex` in package.json + lock) | 0 |
 | Recovery runbook | absent | 1 with a proven restore drill |
-| Collections classified merge/refuse | 0 | 14 tables + Drift counterparts |
+| Collections with a conflict strategy | 0 | 14 tables + Drift counterparts |
+| Web build flags | default JS | `--wasm --web-content-hash` + isolation headers |
 | Features needing colocation sweep | 4 | 0 (Phase 4) |
 
 ## Non-goals

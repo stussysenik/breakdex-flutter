@@ -2,22 +2,29 @@
 
 ## ADDED Requirements
 
-### Requirement: Merge or refuse classification
+### Requirement: Conflict strategy per collection
 
-Every persisted collection SHALL be classified as `merge` or `refuse` in a decision table covering
-both the server tables and the local Drift entities.
+Every persisted collection SHALL be assigned exactly one conflict strategy in a decision table
+covering both the server tables and the local Drift entities: `lww`, `additive`, `optimistic`, or
+`derived`.
 
-#### Scenario: A client attempts to push a refuse collection
+#### Scenario: A client attempts to push a server-authoritative collection
 
-- **WHEN** a collection classified `refuse` is sent through `SyncBackend.push`
+- **WHEN** a collection classified `optimistic` or `derived` is sent through `SyncBackend.push`
 - **THEN** the operation SHALL be rejected
-- **AND** the conformance test SHALL fail if any refuse entity is wired for client LWW
+- **AND** the conformance test SHALL fail if that entity is wired for client LWW
 
 #### Scenario: A new collection is added
 
 - **WHEN** a table or Drift entity is introduced
 - **THEN** the decision table SHALL gain a row before the collection ships
-- **AND** the row SHALL name the write authority
+- **AND** the row SHALL name both the conflict strategy and the write authority
+
+#### Scenario: A derived collection is pulled
+
+- **WHEN** a `derived` entity such as `fsrsCards` is synchronized
+- **THEN** the client SHALL pull and subscribe but SHALL NOT push it
+- **AND** the server reducer SHALL remain the only writer
 
 ### Requirement: Recovery targets and proven restore
 

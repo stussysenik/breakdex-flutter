@@ -51,9 +51,12 @@
 
 ## Phase 3A — Operations (solo owner, real user data)
 
-- [ ] 3.6 Write a merge/refuse table covering all fourteen Appwrite tables plus their Drift
-  counterparts. Mark `entitlements`, `invites`, and `appConfig` as server-authoritative refuse
-  rows. Add a conformance test that no refuse entity is pushed through `SyncBackend`.
+- [ ] 3.6 Write a per-collection conflict-strategy table covering all fourteen Appwrite tables
+  plus their Drift counterparts. Assign each one of: LWW, additive merge, optimistic lock or
+  server refuse, derived pull-only. Mark `entitlements`, `invites`, and `appConfig` as
+  server-authoritative; `fsrsCards` as derived pull-only; `reviewEvents` and note entries as
+  additive. Add a conformance test that no refuse or derived entity is pushed through
+  `SyncBackend`.
 - [ ] 3.7 Define RPO and RTO in `docs/dev/RECOVERY.md`. Set daily retention 7–14 days, weekly
   4–8 weeks, and one encrypted off-platform copy with separate credentials from the app runtime.
 - [ ] 3.8 Run a restore drill into an isolated instance from the most recent export. Measure data
@@ -64,6 +67,15 @@
   `DiagnosticsLog` export for support questions; add no metrics pipeline.
 - [ ] 3.10 Adopt expand-contract migrations: additive step, dual-write/backfill, separate contract
   release. Require a recorded pre-migration recovery point before any destructive schema change.
+
+## Phase 3B — Web delivery
+
+- [ ] 3B.1 Build Flutter web with `flutter build web --wasm --web-content-hash`, retaining the
+  generated JS fallback. Prove both targets are emitted and the bootstrap probes capabilities.
+- [ ] 3B.2 Set `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy:
+  credentialless` on the document response; serve `.wasm` as `application/wasm` with Brotli/Gzip.
+- [ ] 3B.3 Verify `index.html` and `flutter_bootstrap.js` are `no-cache` while hashed bundles are
+  long-cache, then record the flags in `scripts/distribute.sh web`.
 
 ## Phase 4 — Feature colocation (folded in from `complete-feature-colocation`)
 
