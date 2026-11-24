@@ -1,5 +1,8 @@
 # Breakdex Flutter - Agent Instructions
 
+Process rules: root `AGENTS.md` carries the project delta of `ULTIMATE.md`; root `CLAUDE.md` is the
+contract and `docs/manual/FACTORY.md` is the operating manual. Read all three before changing code.
+
 ## Tool Usage Rules
 - **File search**: Always use `fff` MCP tools (`ffgrep`, `fffind`) instead of built-in grep/glob.
 - **Code structure**: Use `ast_grep` MCP for AST-based pattern search and structural refactoring.

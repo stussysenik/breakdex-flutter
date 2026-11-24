@@ -16,3 +16,12 @@ Enabled `ast_grep` in `~/.config/opencode/opencode.json` so `.opencode/AGENTS.md
 Added a 658-line ceiling on `lib/core/providers.dart` to `verify.sh` so the colocation migration cannot regress while it is open.
 Corrected the OpenCode MCP list in `ULTIMATE.md` §15 to match the live config.
 Doctrine and instrument only; no feature code changed, nothing pushed.
+
+## 2026-11-24 — mandate established, stale configs removed
+
+Added root `AGENTS.md` as the project delta of `ULTIMATE.md` and pointed `.opencode/AGENTS.md` at
+it. Set global OpenCode compaction to `auto: true`, `buffer: 20000`, `keep.tokens: 20000` — the
+180k trigger against the 200k ceiling the mandate requires, replacing the drifted `15%` buffer.
+Deleted `firebase.json` and removed the `convex` dependency from `package.json` and
+`package-lock.json`; both were dead after the Firebase excision and Convex parity deletion.
+Nothing pushed.
