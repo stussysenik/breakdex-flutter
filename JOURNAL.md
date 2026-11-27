@@ -34,3 +34,8 @@ operative-rules rendering and repointed `~/.claude/CLAUDE.md`, `~/.config/openco
 `~/.gemini/GEMINI.md` to it; all three verified with `readlink -f`. The harness now loads it. The
 edition was rendered from mandate text held in session context, not byte-compared with the canonical
 file — that gap is stated in root `AGENTS.md`. Nothing pushed.
+
+## 2026-11-27 — portfolio README
+
+- Replaced the README with a portfolio showcase; the Flutter run and gate commands were added from pubspec and AGENTS.md.
+- Evidence: docs/screenshots/01_move_arsenal.png, a tracked simulator capture of the arsenal empty state.
