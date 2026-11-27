@@ -39,3 +39,4 @@ file — that gap is stated in root `AGENTS.md`. Nothing pushed.
 
 - Replaced the README with a portfolio showcase; the Flutter run and gate commands were added from pubspec and AGENTS.md.
 - Evidence: docs/screenshots/01_move_arsenal.png, a tracked simulator capture of the arsenal empty state.
+2026-11-27 — desktop sync: local work pushed to remote; tip verified against remote ref
