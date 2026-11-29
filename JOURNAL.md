@@ -75,6 +75,16 @@ S3/R2/MinIO. Test pinned the exact signature against an independently computed H
 first run was red on a `List<int>`/`Uint8List` type error, fix -> 3/3 green. Registration and the
 coming-soon UI are untouched; 8.4 stays unticked (owner credentials + live proof). No push.
 
+## 2026-11-29 — S3 I/O implemented, still gated
+
+`S3Provider` now signs HEAD/GET/PUT/POST/DELETE with Sig V4 and does real bucket HEAD
+verification, size/ETag verify, small PUT upload, >5 MB multipart with abort-on-cancel, streamed
+download, ListObjectsV2 and delete. `authenticate()` is false unless the signed HEAD bucket
+returns 200 — the old unconditional true (a fake success) is gone. Injected `http.Client` keeps
+the proof local: `s3_provider_io_test.dart` 6/6 green, registry 5/5 unchanged, analyze 0 issues.
+The setup UI stays coming-soon and task 8.4 stays unticked: owner endpoint/bucket/credentials plus
+a live endpoint proof are still required. No push.
+
 ## 2026-11-29 — day closed: record, push, remote read-back
 
 Documented the full day in `docs/manual/session.log`: the Appwrite standing ruling, the three new
