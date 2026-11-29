@@ -988,3 +988,41 @@ pre-wave until the owner flips each kill-switch after the Phase M soak.
   is already archived as superseded at `openspec/changes/archive/2026-07-06-add-convex-sync-backend`
   (Appwrite superseded Convex 2026-07-05, grilled; reversal was free — nothing deployed). Ledger
   drift closed: the work was true, the box was stale.
+
+## Phase 8: Profile + common-drive completion — 2026-11-29
+
+> **Dependencies:** 8.1 and 8.2 are independent and sandbox-complete; 8.3–8.5 are owner-gated
+> (credentials, console, device) and consume 8.1/8.2. 8.6 records the owner legs. No task here
+> flips a cutover switch or touches an existing user row.
+
+- [x] 8.1 Additive private profile mirror: `UserProfiles` Drift table keyed by `userId`, schema v29
+  `m.createTable` rung, `UserProfilesDao`, and the `ProfileData` domain model with an LWW compare.
+  No existing column, row, or index altered. Spec: `specs/user-profile/spec.md`.
+  <br/>**Done 2026-11-29.** `dart run build_runner build --delete-conflicting-outputs` green
+  (152 outputs). `flutter test test/core/database/migration_v29_test.dart` → **2 passed**: a
+  stepped-back v28 file database keeps its move and provider rows and gains the empty profile table;
+  upsert is keyed by `userId`. `flutter test test/core/models/user_profile_test.dart` → **4 passed**:
+  payload round trip, empty profile, LWW clock order, local row → model.
+- [x] 8.2 Register `s3` in `cloudProvidersProvider` with `S3ProviderConfig` restoration from
+  `sync_providers.configJson`; malformed config isolated; import added in `providers.dart`.
+  Spec: `specs/cloud-provider-registry/spec.md`. No schema change needed.
+  <br/>**Done 2026-11-29.** Red-first: `flutter test test/core/sync/cloud_provider_registry_test.dart`
+  failed 2/5 before the case existed. After the fix: **5 passed** — enabled row resolves to a
+  configured `S3Provider`, disabled row skipped, malformed JSON skipped, config round trip, and
+  `CloudProvider` capability contract. Registration is plumbing only; real I/O stays in 8.4.
+- [ ] 8.3 Provision the Appwrite `profiles` table (owner-only row permissions, envelope from 1.1)
+  and add the remote gateway behind the `SyncBackend` seam. No local writes until two-way reconcile
+  is verified. **Owner-gated** — console + project credentials.
+- [ ] 8.4 Real S3 I/O: SigV4 signing, HEAD verification, multipart upload, plus the setup UI that
+  currently renders `ProviderStatus.comingSoon`. Requires owner endpoint/bucket/credentials and a
+  live endpoint proof; no fake-success sink may ship. **Owner-gated.**
+- [ ] 8.5 Dev/staging/production topology: Cloud Start for production with budget cap and alerts
+  on; local self-host via Docker CLI for dev; the two CLI config files contain no secrets. Hosted
+  environments are Pro-only, so they are not assumed. Spec: `specs/backend-environments/spec.md`.
+  **Owner-gated** — provisioning, OAuth origins, console flips.
+- [ ] 8.6 File the owner legs of 8.3–8.5 plus the existing Phase M device gates in
+  `owner-verification-passes` as `[DECIDE]` / `[DEVICE]` entries; only the owner ticks them.
+
+**Cross-change correction 2026-11-29:** `excise-firebase-and-restore-compile-speed/tasks.md:111`
+claimed `S3Provider` was already registered; that claim was false and is corrected in the same
+wave as 8.2.

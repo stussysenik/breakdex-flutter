@@ -21,6 +21,12 @@
 > exactly the next unticked task, verify (binary truth), tick + update this block **in the
 > same commit**. Nothing else starts until this block says so.
 
+- **Change (active, 2026-11-29 · backend finalization):** `migrate-canonical-backend-to-appwrite`
+  — Phase 8 adds a private profile mirror and completes the cloud-provider registry.
+  Sandbox legs **8.1** (schema v29 `UserProfiles` table + DAO + `ProfileData`, 6 tests green) and
+  **8.2** (`case 's3'` registration, 5 tests green) are done; **8.3–8.6 are owner-gated**
+  (console provisioning, real S3 I/O, budget cap, Phase M device proof). Backend ruling re-affirmed
+  at root `CLAUDE.md:138` and `CLAUDE.md:157`. **No cutover switch flips before Phase M.**
 - **Change (complete, 2026-08-17 · compile-speed):** `excise-firebase-and-restore-compile-speed`
   — Firebase fully removed: AuthService, FirebaseStorageProvider, native_file_transfer bridge,
   firebase_options.dart deleted; firebase_core/cloud_firestore/firebase_storage/firebase_auth

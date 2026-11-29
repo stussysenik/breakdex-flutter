@@ -135,7 +135,7 @@ conversation. Three roles answer to this, never mixed:
 
 | Concern | Ruling | Notes |
 | --- | --- | --- |
-| Canonical backend | **Appwrite** (open-source, self-hostable) | Decided 2026-07-05 after grilling. Supersedes Convex and Firebase/Firestore. Spec: `openspec/changes/migrate-canonical-backend-to-appwrite`. Phase H done (`phase-h-hardening`); Phase 0 provisioning is NEXT, owner-gated. |
+| Canonical backend | **Appwrite** (open-source, self-hostable) — **locked going forward** | Decided 2026-07-05 after grilling; **re-affirmed 2026-11-29** against the ranked loss function, live vendor pricing and ease-of-support review. Supersedes Convex and Firebase/Firestore. Cloud **Start from $10/mo**, never Free. Full ruling: "Backend decision record" below. Spec: `openspec/changes/migrate-canonical-backend-to-appwrite`. Phase H done (`phase-h-hardening`); Phase 0 provisioning and Phase M device proof are NEXT, owner-gated. |
 | Local source of truth | **Drift / SQLite** stays canonical on-device | The backend is a shadow copy until each entity's reconcile is verified. Video bytes stay on **Google Drive** (pointers only in the backend). |
 | Sync model | **Record-level LWW + tombstones**, plus a **dirty-guard** | While a record's editing machine is dirty, inbound realtime updates are held and applied only on save/discard — keystrokes are never clobbered mid-edit (align-cross-client-foundations D6). |
 | User model | **Private per-user sync** | Any Google sign-in gets an isolated space on their own Drive quota; local-only users keep working untouched; owner (senik456) is just user #1. No cross-user sharing. |
@@ -153,6 +153,23 @@ conversation. Three roles answer to this, never mixed:
 | Icon system | **`AppIcon` enum + swappable `IconPack`** via `AppIconPackTheme` + `AppIconView` | Raw `Icons.*` / `CupertinoIcons.*` under `lib/` (outside `icons.dart` definition) is a review violation. Enforced by `icon_conformance_test.dart`. 78 semantic names, 2 packs (material, lucide). Spec: `add-icon-system-and-packs`. |
 | Color system | **`AppColorRole` (17 roles) + swappable `ColorPack`**, axes ordered `pack → brightness → accessibility overlay` with **the overlay last and winning** | A raw `AppColors.*` read under `lib/` outside the **definition layer** is a review violation. Enforced by `color_conformance_test.dart`, whose allowlist admits only files that *define* what a role resolves to — a widget never qualifies. Read `colorScheme.*` (surfaces/accent), `AppSemanticTheme.of(context)` (8 signals), `AppMediaChrome.of(context)` (surfaces dark on purpose). Packs derive weights via OKLCH, never HSL. Spec: `add-color-packs`. |
 | Roadmap | **root `ROADMAP.md`** is the ONE roadmap | `docs/ROADMAP.MD` + `docs/PROGRESS.MD` were folded in and removed (2026-07-06). |
+
+## Backend decision record — 2026-11-29
+
+Appwrite is the canonical backend going forward, held as **backend until a documented exit** rather than a permanent vow. Six candidates were compared against the ranked loss function below and live pricing; Appwrite is the only one clearing every gate. The decisive gates are G3 — its Dart Function runtime runs `fsrs ^2.0.1` unchanged, while Node/Deno/ES5 runtimes need a port and revalidation — and G7 — every alternative discards shipped seams (`SyncBackend`, codecs, per-entity kill switches, `appwrite_account_gateway.dart`).
+
+| Concern | Ruling | Evidence |
+| --- | --- | --- |
+| Plan | Cloud **Start from $10/mo**, never Free | Free allows 2 Functions against the repo's 3, freezes at limits, pauses after 1 week (`docs/appwrite-selfhost.md:78`, `https://appwrite.io/pricing.md`) |
+| Backend cost | $120/yr flat through 100K MAU; Pro $25/mo = $300/yr covers 200K MAU | Start includes 100K MAU, 80GB bandwidth, 10 Functions, daily backups, budget caps |
+| Media storage | BYO Drive/iCloud = $0 to us; bundled S3 ≈ $3,336/yr at 20% × 2GB of 100K MAU | B2 $6.95/TB/mo with 3x free egress (`https://www.backblaze.com/b2/cloud-storage-pricing.html`); two-plane design keeps media out of Appwrite (`docs/manual/04-sync.mdx`) |
+| Exit posture | `SyncBackend` seam, codecs, kill switches, device re-backfill, `.env` endpoint swap, self-host the same open-source stack | Real lock-in is identity (Appwrite Account on web + mobile), not the database (`openspec/changes/migrate-canonical-backend-to-appwrite/design.md:61-78`) |
+| Support | Managed Cloud removes the 8-item self-host checklist; Start has email support, no SLA until Enterprise | `docs/appwrite-selfhost.md`, `https://appwrite.io/pricing.md` |
+| Google | Google OAuth2 is first-class (`updateOAuth2Google`: clientId, clientSecret, prompt) among 30+ providers; Flutter SDK 28.6.1 with a Dart `OAuthProvider` example. Google Drive already ships as a media provider | `https://appwrite.io/docs/partners/project/oauth`, `https://appwrite.io/docs/sdks` |
+| Dev options | Dart SDK, CLI (`appwrite push`, multiple `--config-file` configs, CI mode), local self-host via Docker CLI or Kubernetes, MCP server, Terraform. Hosted dev/staging environments are **Pro + Enterprise only**, beta, 3 per project, 100-user cap — on Start use local self-host or a second project at +$5/mo | `https://appwrite.io/docs/advanced/environments`, `https://appwrite.io/docs/tooling/command-line/installation` |
+| Bundled-storage gap | `S3Provider` exists but is not registered in `cloudProvidersProvider` — only icloud and gdrive are | `lib/core/sync/providers/s3_provider.dart:59`, `lib/core/providers/sync_providers.dart:60-85` |
+
+Monetization is unchanged — the $4.20–$9.99 offering range at `CLAUDE.md:145` still stands. Cutover remains blocked by owner-gated provisioning and Phase M physical-device proof (`openspec/changes/migrate-canonical-backend-to-appwrite/tasks.md:76-86`); this ruling changes no code.
 
 ## Loss function — the ranked tiebreaker
 

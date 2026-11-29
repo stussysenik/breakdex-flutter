@@ -95,3 +95,32 @@ reconcile is verified against real data.
   (web-access-foundation, provider-pluggability-posture) with Appwrite as the concrete provider.
 - **Enables** `add-web-authoring-and-lifecycle-studio` (FULL-BIDIRECTIONAL-FIRST) by supplying
   its missing prerequisite: the shared source of truth + web identity.
+
+## Additional scope — 2026-11-29 (profile, common drives, cost posture)
+
+The backend ruling is re-affirmed in root `CLAUDE.md:138` and `CLAUDE.md:157`. Three gaps are
+folded into this change rather than opened as new umbrellas, per `openspec/AGENTS.md:45`:
+
+1. **Private user profile** — one row per Appwrite `userId`, locally mirrored in an additive Drift
+   table. No public/shareable profile: that reverses the locked private-space ruling and needs a
+   fresh owner decision. Spec: `specs/user-profile/spec.md`.
+2. **Common-drive registry completion** — `s3` joins `icloud` and `gdrive` in
+   `cloudProvidersProvider`. Registration is plumbing; real SigV4 I/O and the setup UI stay
+   owner-gated. Spec: `specs/cloud-provider-registry/spec.md`.
+3. **Cost and environment posture** — Cloud Start at from $10/mo (never Free), budget cap on at
+   launch, local self-host for development, self-host exit rehearsable. Hosted environments are
+   Pro-only and are not assumed. Spec: `specs/backend-environments/spec.md`.
+
+### Footprint estimate (current → target, 2026-11-29)
+
+| Surface | Current | Target | Delta |
+| --- | --- | --- | --- |
+| `lib/core/database/database.dart` | 861 LOC, schema v28 | 880 LOC, schema v29 | +19, one additive table rung |
+| New profile table + DAO + model | 0 | 110 LOC | +110 |
+| `lib/core/providers/sync_providers.dart` | 534 LOC, 2 provider cases | 545 LOC, 3 cases | +11 |
+| `lib/core/providers.dart` | 658 LOC | 659 LOC | +1 import |
+| New tests (registry, v29 migration, profile model) | 0 | 323 LOC | +323 |
+| Owner-gated remote table/gateway, real S3 I/O, console provisioning | 0 | not estimated | excluded — needs credentials |
+
+No existing user row, column, or index is altered. `sync_providers.configJson` already owns
+provider config, so no schema bump was needed for the S3 case.

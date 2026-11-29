@@ -80,6 +80,7 @@ import 'package:breakdex/core/sync/network_policy.dart';
 import 'package:breakdex/core/sync/orphan_restore_service.dart';
 import 'package:breakdex/core/sync/providers/gdrive_provider.dart';
 import 'package:breakdex/core/sync/providers/icloud_provider.dart';
+import 'package:breakdex/core/sync/providers/s3_provider.dart';
 import 'package:breakdex/core/sync/safety_guard.dart';
 import 'package:breakdex/core/sync/sync_diagnostics.dart';
 import 'package:breakdex/core/sync/tombstone_cleaner.dart';
@@ -95,7 +96,6 @@ import 'package:breakdex/core/services/storage_orchestrator.dart';
 import 'package:breakdex/core/services/blackbox_service.dart';
 import 'package:breakdex/features/moves/state/move_creation/machine.dart';
 import 'package:breakdex/core/state_machines/sync/sync_bloc.dart';
-
 
 part 'providers/sync_providers.dart';
 part 'providers/theme_providers.dart';

@@ -40,3 +40,19 @@ file — that gap is stated in root `AGENTS.md`. Nothing pushed.
 - Replaced the README with a portfolio showcase; the Flutter run and gate commands were added from pubspec and AGENTS.md.
 - Evidence: docs/screenshots/01_move_arsenal.png, a tracked simulator capture of the arsenal empty state.
 2026-11-27 — desktop sync: local work pushed to remote; tip verified against remote ref
+
+## 2026-11-29 — backend decision recorded as standing project rule
+
+Re-affirmed Appwrite as the canonical backend going forward in `CLAUDE.md:138` and added a "Backend decision record" section covering plan, cost, storage, exit posture, support, Google OAuth2 and dev options. Cloud Start $10/mo; Free disqualified (2 Functions vs the repo's 3, freezes at limits, pauses after a week). $120/yr backend through 100K MAU; BYO Drive/iCloud storage $0, bundled B2 about $3,336/yr at 40TB. Verified Google OAuth2, Flutter SDK 28.6.1, CLI and Pro-only hosted environments from live Appwrite docs. Monetization ruling at `CLAUDE.md:145` left intact. No feature code changed, nothing pushed.
+
+## 2026-11-29 — backend finalization, sandbox phase
+
+Extended `migrate-canonical-backend-to-appwrite` rather than opening a new umbrella: added
+`specs/user-profile`, `specs/cloud-provider-registry`, `specs/backend-environments`, a Phase 8
+ledger, and a footprint estimate in the proposal. Corrected the false "S3 already registered"
+claim in `excise-firebase-and-restore-compile-speed/tasks.md:111`. Landed the sandbox-doable legs:
+8.2 registers `case 's3'` in `cloudProvidersProvider` with config restoration and malformed-config
+isolation (red-first, then 5 green); 8.1 adds an additive `UserProfiles` table at schema v29, a DAO,
+and a `ProfileData` model with LWW comparison (migration + model tests green). Regenerated Drift
+code; updated `docs/manual/03-data-layer.mdx` (27 → 29) and `ROADMAP.md` NOW. Added the owner legs
+to `owner-verification-passes`. No push; no device work; no cutover switch flipped.
