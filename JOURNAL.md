@@ -57,6 +57,17 @@ and a `ProfileData` model with LWW comparison (migration + model tests green). R
 code; updated `docs/manual/03-data-layer.mdx` (27 → 29) and `ROADMAP.md` NOW. Added the owner legs
 to `owner-verification-passes`. No push; no device work; no cutover switch flipped.
 
+## 2026-11-29 — docs ledger rechecked, seven stamps current
+
+Re-read all seven stale manual chapters against HEAD before stamping. Corrected three bodies that
+had drifted past the code: `04-sync.mdx` still described Firestore as the live metadata path after
+Firebase was excised; `07-platform-seams.mdx` still named the deleted `native_file_transfer` seam
+and an old `dart:io` inventory (`orphan_restore_service.dart` is the second live violation);
+`08-testing-and-verification.mdx` counted 198 test files where `test/` now holds 213 (core 146,
+features 45, shared 13). Bumped all seven `verified:` stamps to `8c6dc30`. Node docs ledger →
+"all verified chapters current"; `./verify.sh --quick` → ALL GATES PASSED (quick). No code, no
+owner-gated task ticked, nothing pushed.
+
 ## 2026-11-29 — day closed: record, push, remote read-back
 
 Documented the full day in `docs/manual/session.log`: the Appwrite standing ruling, the three new
