@@ -68,6 +68,13 @@ features 45, shared 13). Bumped all seven `verified:` stamps to `8c6dc30`. Node 
 "all verified chapters current"; `./verify.sh --quick` → ALL GATES PASSED (quick). No code, no
 owner-gated task ticked, nothing pushed.
 
+## 2026-11-29 — S3 requests sign with AWS V4
+
+Added `lib/core/sync/providers/s3_sigv4.dart`: a pure, injectable-clock SigV4 signer for
+S3/R2/MinIO. Test pinned the exact signature against an independently computed HMAC vector;
+first run was red on a `List<int>`/`Uint8List` type error, fix -> 3/3 green. Registration and the
+coming-soon UI are untouched; 8.4 stays unticked (owner credentials + live proof). No push.
+
 ## 2026-11-29 — day closed: record, push, remote read-back
 
 Documented the full day in `docs/manual/session.log`: the Appwrite standing ruling, the three new
