@@ -85,6 +85,13 @@ the proof local: `s3_provider_io_test.dart` 6/6 green, registry 5/5 unchanged, a
 The setup UI stays coming-soon and task 8.4 stays unticked: owner endpoint/bucket/credentials plus
 a live endpoint proof are still required. No push.
 
+## 2026-11-29 — manual follows the S3 code
+
+The docs ledger went red on exactly the two chapters watching the new code: `04-sync.mdx` now
+records that S3 I/O exists but stays code-only behind 8.4, and `08-testing-and-verification.mdx`
+counts 215 test files (core 148) after the two new suites. Stamped both to `4db8e12`; ledger check
+is the proof. No owner gate touched, nothing pushed.
+
 ## 2026-11-29 — day closed: record, push, remote read-back
 
 Documented the full day in `docs/manual/session.log`: the Appwrite standing ruling, the three new

@@ -3,7 +3,7 @@ title: Sync
 name: sync
 order: 4
 status: verified
-verified: 8c6dc30
+verified: 4db8e12
 watches:
   - lib/core/sync/**
   - lib/core/services/sync_service.dart
@@ -135,7 +135,7 @@ Note `BackgroundSyncManager` is a scheduling **stub** — the engine is fully fu
 
 Video bytes are canonical on **each user's own Google Drive quota** (design D4). This is the cheapest structure at scale — cost to the operator scales toward zero, and users already own their data. `GDriveProvider` (`lib/core/sync/providers/gdrive_provider.dart`) uses `DriveApi.driveFileScope` (file-level, not the broad `drive` scope — the security posture in root `CLAUDE.md`), storing videos content-addressable under `Breakdex/<contentHash>.mp4` so the web studio can play them with the user's own OAuth token.
 
-The backend stores **metadata + Drive pointers + content hashes only**, exactly as `SyncRecord` models. Locality is a first-class product concept: every video has a visible `device-only` / `cloud` / `both` state driven by the manifest and on-demand downloader. Appwrite Storage is an *additive-later* sink (thumbnails first, behind a flag, through the existing `CloudProvider` fan-out) — never the primary store.
+The backend stores **metadata + Drive pointers + content hashes only**, exactly as `SyncRecord` models. Locality is a first-class product concept: every video has a visible `device-only` / `cloud` / `both` state driven by the manifest and on-demand downloader. Appwrite Storage is an *additive-later* sink (thumbnails first, behind a flag, through the existing `CloudProvider` fan-out) — never the primary store. `S3Provider` now has real SigV4 I/O (`s3_sigv4.dart`: signed HEAD verify, PUT/GET, multipart over 5 MB) for S3/R2/MinIO, but it is **code only**: the setup UI still renders `comingSoon`, no off-device copy is claimed, and task 8.4 stays unticked until owner credentials and a live endpoint proof land.
 
 ## Appwrite topology and env conventions
 
