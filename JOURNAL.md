@@ -100,6 +100,16 @@ the earlier 1478). NOT PROVEN remains explicit in the gate footer: device behavi
 live Appwrite sync, other changes' strict validity, semantic match of ticks. No task ticked, no
 push; the owner gates and the Phase 6 web re-platform are the remaining work.
 
+## 2026-11-29 — architecture diagrams refreshed
+
+`docs/architecture.md` gained a system-context flowchart (Drift canonical, Appwrite record plane,
+CloudProvider blob plane, gated R2 and Phase 6 studio), a records-vs-bytes sequence, and the
+`queued → in_progress → completed | failed → soft_deleted` transfer lifecycle. Fixed the two
+recorded drifts in the same file: the FSRS PK is the polymorphic `(entityId, entityType)` key
+and the storage node is Appwrite TablesDB, not Supabase; removed the stale known-drift note from
+`03-data-layer.mdx`. Every edge is drawn from code already read this session. No owner gate
+touched, no task ticked, nothing pushed.
+
 ## 2026-11-29 — day closed: record, push, remote read-back
 
 Documented the full day in `docs/manual/session.log`: the Appwrite standing ruling, the three new

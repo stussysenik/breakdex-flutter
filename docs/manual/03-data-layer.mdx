@@ -193,7 +193,7 @@ Because it is `sealed`, a `switch` over it is exhaustively checked by the compil
 
 ## Indexes
 
-- `../architecture.md` — the canonical ERD and data-flow diagrams. **Known drift:** its FSRS PK label (`moveId`) and storage node predate the composite `(entityId, entityType)` key and the Appwrite backend; read this chapter for the current mechanics until the ERD is refreshed.
+- `../architecture.md` — the canonical system-context, ERD, two-plane, lifecycle and data-flow diagrams. Refreshed to the polymorphic `(entityId, entityType)` FSRS key and the Appwrite TablesDB backend; read this chapter for the mechanics.
 - `lib/core/database/database.dart` — `schemaVersion`, `MigrationStrategy`, integrity triggers.
 - `lib/core/database/tables/` — hand-written table definitions (schema source of truth).
 - `lib/core/database/daos/` — DAO pattern; regenerate `.g.dart` after edits.
