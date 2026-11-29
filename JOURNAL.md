@@ -56,3 +56,11 @@ isolation (red-first, then 5 green); 8.1 adds an additive `UserProfiles` table a
 and a `ProfileData` model with LWW comparison (migration + model tests green). Regenerated Drift
 code; updated `docs/manual/03-data-layer.mdx` (27 → 29) and `ROADMAP.md` NOW. Added the owner legs
 to `owner-verification-passes`. No push; no device work; no cutover switch flipped.
+
+## 2026-11-29 — day closed: record, push, remote read-back
+
+Documented the full day in `docs/manual/session.log`: the Appwrite standing ruling, the three new
+spec deltas and Phase 8, the 8.1/8.2 red-green implementation, the false-S3 correction, the docs
+and ledger updates, and the exact gate results including the one red gate. Pushed `chore/mandate`
+to origin; all 16 commits are reachable on the remote branch. No device work, no live backend, no
+cutover switch flipped.
