@@ -110,6 +110,19 @@ and the storage node is Appwrite TablesDB, not Supabase; removed the stale known
 `03-data-layer.mdx`. Every edge is drawn from code already read this session. No owner gate
 touched, no task ticked, nothing pushed.
 
+## 2026-11-29 — user FAQ and files-finder triage
+
+Created `docs/FAQ.md` as the user-facing answer for storage, privacy, sign-in/guest, copies,
+accidental deletion, cloud switching, 100K-user design and honest proof status; linked it from the
+manual index. Recorded the standing privacy ruling there: per-user row isolation and BYO bytes,
+not literal E2EE, because server-derived FSRS and web playback need readable metadata.
+
+Triage only, no fix: `canonical_folder_service.dart:32-40` writes videos under
+`<Documents>/.breakdex-master/videos/`, a dot-prefixed folder that iOS Files hides; `Info.plist`
+already sets `UIFileSharingEnabled` and `UISupportsDocumentBrowser` true. Renaming the folder is a
+migration for existing installs, so it stays open until the exact surface (Files app vs in-app
+picker) is confirmed. No device, no credentials, no push.
+
 ## 2026-11-29 — day closed: record, push, remote read-back
 
 Documented the full day in `docs/manual/session.log`: the Appwrite standing ruling, the three new
