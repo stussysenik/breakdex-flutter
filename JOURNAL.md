@@ -130,3 +130,14 @@ spec deltas and Phase 8, the 8.1/8.2 red-green implementation, the false-S3 corr
 and ledger updates, and the exact gate results including the one red gate. Pushed `chore/mandate`
 to origin; all 16 commits are reachable on the remote branch. No device work, no live backend, no
 cutover switch flipped.
+
+## 2026-12-09 — Nix dev shell added
+
+Added `flake.nix` with a devShell for the repo's toolchain (`flutter341` 3.41.9, `nodejs_22`, `jq`,
+`sqlite`, `ruby`, `cocoapods`), `.envrc` for direnv, and `.gitignore` entries for `result*` and
+`.direnv/`. `flake.lock` pins nixpkgs `9166c1c` (2026-12-03). Verified by entering the shell:
+Flutter 3.41.9 / Dart 3.11.5, node v22.23.5, jq 1.8.2, sqlite 3.54.0, ruby 3.4.13, pod 1.17.0.
+NOT PROVEN: iOS/Android builds inside the shell, and `verify.sh` was not run because no Dart or
+product code changed. Version delta is deliberate and named in `flake.nix`: the repo pins Flutter
+3.41.3 (`.metadata`, CI) and Node 20 (`release.yml:25`), while nixpkgs ships 3.41.9 and dropped
+Node 20 at EOL (2026-04-30). Nothing pushed.
