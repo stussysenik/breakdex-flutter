@@ -151,3 +151,15 @@ history follows: `test/features/moves/{screens,widgets,providers,domain,video_ed
 `./verify.sh` → ALL GATES PASSED, exit 0 (1487 pass / 3 skip). NOT PROVEN: the gate's standing
 footer (device behavior, web build, live Appwrite sync, non-active OpenSpec strict validity,
 semantic match of ticks). No task ticked, nothing pushed.
+
+## 2026-12-09 — root diet for a one-scroll tree
+
+Moved four record files off the root into `docs/` with `git mv` (history follows):
+`CONTEXT.md`, `GUIDE.md`, `REQUIREMENTS.md`, `preview_screenshot.png`. No code imports them
+(checked with repo-wide ripgrep); `ROADMAP.md` stays at root because the project delta and
+`openspec/AGENTS.md` cite `ROADMAP.md ## NOW` as the active-change pointer. The Explorer view
+(`.vscode/settings.json`) now hides generated/tool state it never needed to show — `.dart_tool`,
+`build`, `node_modules`, `.idea`, `.flowdeck`, `.argent`, `.superpowers`, `.maestro-debug`, `*.iml`,
+`.DS_Store` — nothing deleted, all reversible by removing an exclude. Root goes 71 → 67 entries on
+disk and ~50 → ~40 in the Explorer, one scroll. NOT PROVEN: the user's actual viewport height, and
+any other tree view (TUI, Finder) that does not read `.vscode/settings.json`.
