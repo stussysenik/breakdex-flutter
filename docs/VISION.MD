@@ -29,20 +29,20 @@ The primary user is an active breaker building a personal library under real fat
 ## Release Snapshot
 
 <!-- release:meta:start -->
-- Release tag: `v1.16.0`
-- Release version: `1.16.0`
-- Pubspec version: `1.16.0+19`
-- Released: `2026-08-17`
-- Metadata refreshed: `2026-08-17`
+- Release tag: `v1.17.0`
+- Release version: `1.17.0`
+- Pubspec version: `1.17.0+20`
+- Released: `2026-12-09`
+- Metadata refreshed: `2026-12-09`
 <!-- release:meta:end -->
 
 ## Automatic Provenance
 
 <!-- release:provenance:start -->
 - Source branch: `main`
-- Source revision: `947448d`
-- Source commit: `947448db6197d8e74ccf0a764500364c610e2563`
-- Source describe: `v1.15.0-9-g947448d`
+- Source revision: `758159d`
+- Source commit: `758159d95d894a9408cb965ebcd2a94225beb72b`
+- Source describe: `v1.16.0-31-g758159d`
 - Generator: `scripts/update_release_metadata.cjs`
 - Inputs: `docs/CHANGELOG.md`, `pubspec.yaml`, and local git metadata
 <!-- release:provenance:end -->
@@ -50,7 +50,7 @@ The primary user is an active breaker building a personal library under real fat
 ## Latest Tagged Notes
 
 <!-- release:notes:start -->
-- **release:** excise Firebase, land Appwrite-only sync for App Store release
-- **sync:** first-login production provisioning trigger + SyncService activation API
-- **sync:** phase 4 tests + named bool params for provisioning change
+- **backend:** finalize profile registry
+- **sync:** implement s3 transfers
+- **sync:** sign s3 requests
 <!-- release:notes:end -->

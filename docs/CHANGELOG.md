@@ -1,3 +1,12 @@
+# [1.17.0](https://github.com/stussysenik/breakdex-flutter/compare/v1.16.0...v1.17.0) (2026-12-09)
+
+
+### Features
+
+* **backend:** finalize profile registry ([edc0683](https://github.com/stussysenik/breakdex-flutter/commit/edc06836e195ac1eecd8f83f42075ddb850437cd))
+* **sync:** implement s3 transfers ([4db8e12](https://github.com/stussysenik/breakdex-flutter/commit/4db8e122bf757d6d0786f50c7cf874517a8f62d5))
+* **sync:** sign s3 requests ([2e73e9e](https://github.com/stussysenik/breakdex-flutter/commit/2e73e9eb9758cb931aed693e1ca3719791b2a1b1))
+
 # [1.16.0](https://github.com/stussysenik/breakdex-flutter/compare/v1.15.0...v1.16.0) (2026-08-17)
 
 
