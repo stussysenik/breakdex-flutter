@@ -108,15 +108,17 @@ The `CloudProvider` interface (`lib/core/sync/cloud_provider.dart`) defines: `up
 |----------|------|--------|
 | `ICloudProvider` | `lib/core/sync/providers/icloud_provider.dart` | Registered (`case 'icloud'`, line 68-69) |
 | `GDriveProvider` | `lib/core/sync/providers/gdrive_provider.dart` | Registered (`case 'gdrive'`, line 70-80) |
-| `S3Provider` | `lib/core/sync/providers/s3_provider.dart` | Registered (`case 's3'` implied by interface) |
+| `S3Provider` | `lib/core/sync/providers/s3_provider.dart` | **Not registered** — no `case 's3'` exists; structural only. Registration is task 7.1 of `migrate-canonical-backend-to-appwrite` |
 
-All three implement the same `AssetStorageProvider` contract. Firebase Storage was one of four interchangeable sinks; the other three are already live and configured per-user in the `sync_providers` table. **No capability gap — firebase_storage_provider is a redundant fourth sink, not the sole provider of any capability.**
+`ICloudProvider` and `GDriveProvider` implement the same `AssetStorageProvider` contract and are registered. `S3Provider` implements the contract but is structural-only and is not selectable. Firebase Storage was one of four interchangeable sinks; **no capability was exclusive to it** — firebase_storage_provider is a redundant fourth sink, not the sole provider of any capability.
+
+**Correction 2026-11-29:** the earlier claim that all three replacements were "already live and configured per-user" was false. `cloudProvidersProvider` (`lib/core/providers/sync_providers.dart:60-85`) has only `case 'icloud'` and `case 'gdrive'`; the `'s3'` case does not exist.
 
 ### 2.5 — Does any data exist ONLY in Firestore / Firebase Storage?
 
 **User rows (moves, combos, sets, FSRS cards, reviews, etc.):** NO. `migrate-canonical-backend-to-appwrite` landed the full per-entity cutover (tasks 4.1–4.9, waves 2026-07-12/13): backfill → dual-write → dual-read → tombstone-apply for all 9 entity types. The Appwrite sync backend is wired in production (`appwriteSyncBackendProvider` at `lib/core/providers.dart:496`) and is byte-equivalent — currently inert behind dual-write/dual-read kill-switches (`SyncService.movesDualWritePrefKey` / `movesDualReadPrefKey`, both off by default). Every entity has a `SyncBackend` implementation. Phase M (live soak on device) proved the path with real data (139 rows backfilled 2026-07-17, 164 hydrated).
 
-**Video bytes:** NO. Firebase Storage is one of several `CloudProvider` sinks. The sync engine (`asset_sync_engine.dart`) fans out to ALL enabled providers configured in the `sync_providers` table — a user's bytes are not bet on a single sink (per `docs/manual/04-sync.mdx`). Google Drive is the primary video sink for the owner (pointers in Appwrite, bytes on Drive). iCloud and S3 are alternative sinks. A user who never enabled a `CloudProvider` has bytes only on-device (local Drift + file system), not in any cloud.
+**Video bytes:** NO. Firebase Storage is one of several `CloudProvider` sinks. The sync engine (`asset_sync_engine.dart`) fans out to ALL enabled providers configured in the `sync_providers` table — a user's bytes are not bet on a single sink (per `docs/manual/04-sync.mdx`). Google Drive is the primary video sink for the owner (pointers in Appwrite, bytes on Drive). iCloud is a registered alternative sink; `S3Provider` is structural-only and not selectable until task 7.1 of `migrate-canonical-backend-to-appwrite` lands. A user who never enabled a `CloudProvider` has bytes only on-device (local Drift + file system), not in any cloud.
 
 **Conclusion:** No user row or video byte is exclusive to Firebase. Deletion is safe without a data migration. **No migration task required.**
 

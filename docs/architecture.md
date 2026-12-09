@@ -3,11 +3,66 @@
 > **Manual:** Indexed by the [Breakdex Engineering Manual](manual/index.mdx) →
 > [Data Layer](manual/03-data-layer.mdx). This file stays the canonical ERD.
 
+## System context
+
+```mermaid
+flowchart TB
+    subgraph Client["Flutter client — iOS, Android, Web"]
+        UI["Screens + Riverpod machines"]
+        SV["SyncService — LWW, cursors, tombstones"]
+        DB[("Drift SQLite — CANONICAL")]
+        AE["AssetSyncEngine — durable spool"]
+        REG["Cloud provider registry"]
+    end
+
+    subgraph Records["Metadata plane — SyncBackend"]
+        AD["AppwriteSyncBackend"]
+        TR["AppwriteTransport"]
+        FN[("sync-push / sync-pull / fsrs-derive")]
+        TB[("TablesDB — 14 tables, row-scoped")]
+        RT[("Realtime")]
+    end
+
+    subgraph Blobs["Blob plane — CloudProvider"]
+        GD["GDriveProvider"]
+        IC["iCloudProvider"]
+        S3["S3Provider — SigV4"]
+    end
+
+    subgraph Cloud["User-owned storage"]
+        GDR[("Google Drive — video bytes")]
+        CLD[("iCloud")]
+        R2[("R2 / S3 — 8.4 gated")]
+    end
+
+    Studio["web-mirror studio — Phase 6, open"]
+
+    UI --> SV --> DB
+    SV --> AD --> TR --> FN --> TB
+    TB --> RT --> SV
+    AE --> REG
+    REG --> GD
+    REG --> IC
+    REG -.->|"comingSoon"| S3
+    GD --> GDR
+    IC --> CLD
+    S3 -.->|"8.4 unticked"| R2
+    Studio -->|"same TablesDB"| TB
+    Studio -->|"Drive token"| GDR
+```
+
+Two disjoint planes cross the wire: **records** carry metadata and Drive pointers through
+`SyncBackend`; **bytes** move through `CloudProvider` and land on storage the user owns. Drift
+stays canonical on the device. `S3Provider` has real SigV4 I/O but no live endpoint proof, so the
+Settings row stays `comingSoon` and task 8.4 stays unticked — the dotted edges are the gates, not
+shipped paths.
+
 ## Entity Relationship Diagram
 
 ```mermaid
 erDiagram
     MOVES ||--o| FSRS_CARDS : "1:1 scheduling"
+    COMBOS ||--o| FSRS_CARDS : "1:1 scheduling, polymorphic"
     MOVES ||--o{ REVIEWS : "1:N history"
     MOVES }o--|| CATEGORIES : "belongs to"
     COMBOS ||--o{ COMBO_MOVES : "has sequence"
@@ -27,7 +82,8 @@ erDiagram
     }
 
     FSRS_CARDS {
-        text moveId PK_FK
+        text entityId PK
+        text entityType PK "move or combo"
         real stability "memory strength"
         real difficulty "item difficulty 0-10"
         datetime due "next review date"
@@ -65,6 +121,42 @@ stateDiagram-v2
     Relearning --> Review: Good / Easy (re-graduated)
 ```
 
+## Two planes: records vs bytes
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant S as SyncService
+    participant B as AppwriteSyncBackend
+    participant F as sync-push / sync-pull
+    participant D as Drift SQLite
+    participant E as AssetSyncEngine
+    participant P as CloudProvider
+    participant V as User Drive
+
+    Note over S,B: RECORD PLANE — metadata and pointers only, never bytes
+    U->>D: Edit move, combo or deck
+    D-->>S: local row + updatedAt + clientOpId
+    S->>B: push(upserts, tombstones)
+    B->>F: Function execute
+    F->>F: server LWW + clientOpId idempotency
+    F-->>S: applied
+    S->>B: pull(since per-entity cursor)
+    B-->>S: SyncDelta + cursor
+    S->>D: whole-second LWW merge, no echo
+
+    Note over E,V: BLOB PLANE — bytes only, never metadata
+    U->>E: Import video
+    E->>E: SyncOperation row + NetworkPolicy gate
+    E->>P: upload(localPath, remotePath)
+    P->>V: PUT Breakdex / contentHash.mp4
+    P-->>E: RemoteAsset etag + size
+    E->>D: manifest row: videoPath + contentHash
+```
+
+A record holds `videoPath` + `contentHash`, never the video. The two planes meet only at that
+pointer, which is why a provider swap touches `CloudProvider` and not `SyncBackend`.
+
 ## Data Flow
 
 ```mermaid
@@ -92,7 +184,7 @@ flowchart TB
 
     subgraph Storage["Storage Layer"]
         DB[(SQLite / Drift)]
-        SB[(Supabase Cloud)]
+        TB[(Appwrite TablesDB)]
     end
 
     PS --> RP & CMP & DCP
@@ -109,8 +201,26 @@ flowchart TB
     FS --> DB
     MR --> DB
     RR --> DB
-    DB <-->|sync| SB
+    DB <-->|sync via SyncBackend| TB
 ```
+
+## Sync operation lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> queued: queueUpload / queueDownload
+    queued --> in_progress: AssetSyncEngine picks up
+    in_progress --> completed: transfer + verify ok
+    in_progress --> failed: error or cancel
+    failed --> queued: backoff 5s to 300s
+    in_progress --> queued: stale op recovered on launch
+    completed --> soft_deleted: tombstone applied
+    soft_deleted --> [*]: TombstoneCleaner after 30d
+```
+
+The row lifecycle is the durability record, not an in-memory list. A failed transfer is retried
+with `min(2^n · 5s, 300s)`; a blob is physically reclaimed only after the 30-day tombstone grace
+and a status re-check.
 
 ## Review Flow Sequence
 

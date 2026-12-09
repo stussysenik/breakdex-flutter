@@ -94,3 +94,21 @@ survives the move. Registry: `DEVICE` / `REVIEW` / `DECIDE` / `SCHOLAR`.
         (`add-first-user-production-provisioning` 5.3)
 - [ ] [DEVICE] 7.4 CRUD on either surface propagates within a pull cycle (argent acceptance:
         all devices up, one truth, CRUD works). (`add-first-user-production-provisioning` 5.4)
+
+## 8. Backend finalization — 2026-11-29
+
+> Source: `migrate-canonical-backend-to-appwrite` Phase 8. Only the owner ticks these.
+> 8.1/8.2 of that change are sandbox-complete; these are the remaining console/device legs.
+
+- [ ] [DECIDE] 8.1 Provision Appwrite Cloud **Start** (not Free), turn on the budget cap and
+        alerts before the first real user, and record the project ID/endpoint in gitignored
+        `.env.local`. (`migrate-canonical-backend-to-appwrite` 8.5)
+- [ ] [DECIDE] 8.2 Create the Appwrite `profiles` table with owner-only row permissions and the
+        envelope from task 1.1; do not enable local writes until two-way reconcile is verified.
+        (`migrate-canonical-backend-to-appwrite` 8.3)
+- [ ] [DECIDE] 8.3 Supply S3 endpoint/bucket/credentials and scope the real-I/O task (SigV4,
+        HEAD verification, multipart) plus the setup UI that still renders `comingSoon`.
+        (`migrate-canonical-backend-to-appwrite` 8.4)
+- [ ] [DEVICE] 8.4 Phase M device proof: M.1 build+install with library intact, M.2 kill/relaunch
+        session, M.4 cross-surface soak, M.5 remote-config flip. No kill switch flips before this
+        passes. (`migrate-canonical-backend-to-appwrite` Phase M, 8.6)

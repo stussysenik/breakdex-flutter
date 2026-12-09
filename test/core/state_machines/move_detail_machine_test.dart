@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:breakdex/core/database/database.dart';
 import 'package:breakdex/core/models/learning_state.dart';
-import 'package:breakdex/core/state_machines/move_detail/state.dart';
-import 'package:breakdex/core/state_machines/move_detail/event.dart';
-import 'package:breakdex/core/state_machines/move_detail/machine.dart';
+import 'package:breakdex/features/moves/state/move_detail/state.dart';
+import 'package:breakdex/features/moves/state/move_detail/event.dart';
+import 'package:breakdex/features/moves/state/move_detail/machine.dart';
 
 Move _testMove() => Move(
   id: 'm1',

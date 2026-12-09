@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 
 import 'package:breakdex/core/data/drift_repositories.dart';
 import 'package:breakdex/core/database/database.dart';
-import 'package:breakdex/core/models/move_creation.dart';
+import 'package:breakdex/features/moves/domain/move_creation.dart';
 import 'package:breakdex/core/services/move_creation_service.dart';
 import 'package:breakdex/core/services/native_video_album.dart';
 import 'package:breakdex/core/services/reviewable_naming_service.dart';

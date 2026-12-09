@@ -1,6 +1,19 @@
 {
   // Folder organization, not restructure: collapse generated/companion files under their
   // source so the Explorer sidebar is short and navigable. Touches no app code.
+  // Generated/tool state is hidden from the tree (never deleted): one scroll for the root.
+  "files.exclude": {
+    ".dart_tool": true,
+    ".flowdeck": true,
+    ".argent": true,
+    ".superpowers": true,
+    ".maestro-debug": true,
+    ".idea": true,
+    "build": true,
+    "node_modules": true,
+    "*.iml": true,
+    ".DS_Store": true
+  },
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.expand": false,
   "explorer.fileNesting.patterns": {

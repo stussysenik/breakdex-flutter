@@ -41,6 +41,17 @@ echo "=== Docs Ledger Gate ==="
 node scripts/docs_ledger_check || PASS=0
 echo
 
+# Colocation ratchet: providers.dart must not grow while split is open (CLAUDE.md:502)
+echo "=== Colocation Gate ==="
+MONOLITH=$(wc -l < lib/core/providers.dart | tr -d ' ')
+if [ "$MONOLITH" -le 658 ]; then
+  echo "  ok    lib/core/providers.dart: $MONOLITH lines (ceiling 658)"
+else
+  echo "  FAIL  lib/core/providers.dart: $MONOLITH lines > ceiling 658"
+  PASS=0
+fi
+echo
+
 # L10n — committed gen-l10n output current with ARB sources.
 echo "=== L10n Gate ==="
 bash scripts/check_l10n.sh || PASS=0

@@ -80,6 +80,7 @@ import 'package:breakdex/core/sync/network_policy.dart';
 import 'package:breakdex/core/sync/orphan_restore_service.dart';
 import 'package:breakdex/core/sync/providers/gdrive_provider.dart';
 import 'package:breakdex/core/sync/providers/icloud_provider.dart';
+import 'package:breakdex/core/sync/providers/s3_provider.dart';
 import 'package:breakdex/core/sync/safety_guard.dart';
 import 'package:breakdex/core/sync/sync_diagnostics.dart';
 import 'package:breakdex/core/sync/tombstone_cleaner.dart';
@@ -93,9 +94,8 @@ import 'package:breakdex/core/utils/app_clock.dart';
 import 'package:breakdex/core/sync/video_import_sync_hook.dart';
 import 'package:breakdex/core/services/storage_orchestrator.dart';
 import 'package:breakdex/core/services/blackbox_service.dart';
-import 'package:breakdex/core/state_machines/move_creation/machine.dart';
+import 'package:breakdex/features/moves/state/move_creation/machine.dart';
 import 'package:breakdex/core/state_machines/sync/sync_bloc.dart';
-
 
 part 'providers/sync_providers.dart';
 part 'providers/theme_providers.dart';
@@ -517,36 +517,20 @@ final connectivityProvider = StreamProvider<bool>((final ref) {
   return ref.watch(connectivityServiceProvider).onlineStream;
 });
 
-final autoSyncEnabledProvider = NotifierProvider<AutoSyncNotifier, bool>(
-  AutoSyncNotifier.new,
-);
-
-class AutoSyncNotifier extends Notifier<bool> {
-  static const _key = 'auto_sync_enabled';
-
-  @override
-  bool build() {
-    final prefs = ref.watch(sharedPreferencesProvider);
-    return prefs.getBool(_key) ?? false;
-  }
-
-  Future<void> toggle() async {
-    final prefs = ref.read(sharedPreferencesProvider);
-    final newValue = !state;
-    await prefs.setBool(_key, newValue);
-    state = newValue;
-  }
-}
-
-// Auto-sync trigger — watches connectivity + setting + pending count.
+// Auto-sync trigger — watches connectivity + session + pending count.
+// The Appwrite session IS the auto-sync eligibility (locked user model above):
+// signing in flips the repos into their SyncAware decorators and this trigger
+// drains the resulting outbox. There was never a UI toggle for the legacy
+// `auto_sync_enabled` pref — it defaulted OFF with no writer, which made
+// outbound sync unreachable for every production user (edits enqueued, never
+// pushed). Removed; sign-in is the switch.
 // Wrapped in try/catch so sync failures never crash the UI.
 final syncTriggerProvider = Provider<void>((final ref) {
   final isOnline = ref.watch(connectivityProvider).valueOrNull ?? false;
-  final autoSync = ref.watch(autoSyncEnabledProvider);
   final isLoggedIn = ref.watch(isLoggedInProvider);
   final pendingCount = ref.watch(pendingChangesCountProvider).valueOrNull ?? 0;
 
-  if (isOnline && autoSync && isLoggedIn && pendingCount > 0) {
+  if (isOnline && isLoggedIn && pendingCount > 0) {
     try {
       ref.read(syncBlocProvider).add(const SyncEvent.startSync());
     } on Object catch (_) {

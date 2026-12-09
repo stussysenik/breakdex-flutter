@@ -1,6 +1,6 @@
 import 'package:breakdex/dev/preview_harness.dart';
-import 'package:breakdex/features/move_list/move_list_screen.dart';
-import 'package:breakdex/features/move_list/widgets/library_date_line_format.dart';
+import 'package:breakdex/features/moves/screens/move_list_screen.dart';
+import 'package:breakdex/features/moves/widgets/library_date_line_format.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 

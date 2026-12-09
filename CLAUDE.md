@@ -135,7 +135,7 @@ conversation. Three roles answer to this, never mixed:
 
 | Concern | Ruling | Notes |
 | --- | --- | --- |
-| Canonical backend | **Appwrite** (open-source, self-hostable) | Decided 2026-07-05 after grilling. Supersedes Convex and Firebase/Firestore. Spec: `openspec/changes/migrate-canonical-backend-to-appwrite`. Phase H done (`phase-h-hardening`); Phase 0 provisioning is NEXT, owner-gated. |
+| Canonical backend | **Appwrite** (open-source, self-hostable) — **locked going forward** | Decided 2026-07-05 after grilling; **re-affirmed 2026-11-29** against the ranked loss function, live vendor pricing and ease-of-support review. Supersedes Convex and Firebase/Firestore. Cloud **Start from $10/mo**, never Free. Full ruling: "Backend decision record" below. Spec: `openspec/changes/migrate-canonical-backend-to-appwrite`. Phase H done (`phase-h-hardening`); Phase 0 provisioning and Phase M device proof are NEXT, owner-gated. |
 | Local source of truth | **Drift / SQLite** stays canonical on-device | The backend is a shadow copy until each entity's reconcile is verified. Video bytes stay on **Google Drive** (pointers only in the backend). |
 | Sync model | **Record-level LWW + tombstones**, plus a **dirty-guard** | While a record's editing machine is dirty, inbound realtime updates are held and applied only on save/discard — keystrokes are never clobbered mid-edit (align-cross-client-foundations D6). |
 | User model | **Private per-user sync** | Any Google sign-in gets an isolated space on their own Drive quota; local-only users keep working untouched; owner (senik456) is just user #1. No cross-user sharing. |
@@ -153,6 +153,23 @@ conversation. Three roles answer to this, never mixed:
 | Icon system | **`AppIcon` enum + swappable `IconPack`** via `AppIconPackTheme` + `AppIconView` | Raw `Icons.*` / `CupertinoIcons.*` under `lib/` (outside `icons.dart` definition) is a review violation. Enforced by `icon_conformance_test.dart`. 78 semantic names, 2 packs (material, lucide). Spec: `add-icon-system-and-packs`. |
 | Color system | **`AppColorRole` (17 roles) + swappable `ColorPack`**, axes ordered `pack → brightness → accessibility overlay` with **the overlay last and winning** | A raw `AppColors.*` read under `lib/` outside the **definition layer** is a review violation. Enforced by `color_conformance_test.dart`, whose allowlist admits only files that *define* what a role resolves to — a widget never qualifies. Read `colorScheme.*` (surfaces/accent), `AppSemanticTheme.of(context)` (8 signals), `AppMediaChrome.of(context)` (surfaces dark on purpose). Packs derive weights via OKLCH, never HSL. Spec: `add-color-packs`. |
 | Roadmap | **root `ROADMAP.md`** is the ONE roadmap | `docs/ROADMAP.MD` + `docs/PROGRESS.MD` were folded in and removed (2026-07-06). |
+
+## Backend decision record — 2026-11-29
+
+Appwrite is the canonical backend going forward, held as **backend until a documented exit** rather than a permanent vow. Six candidates were compared against the ranked loss function below and live pricing; Appwrite is the only one clearing every gate. The decisive gates are G3 — its Dart Function runtime runs `fsrs ^2.0.1` unchanged, while Node/Deno/ES5 runtimes need a port and revalidation — and G7 — every alternative discards shipped seams (`SyncBackend`, codecs, per-entity kill switches, `appwrite_account_gateway.dart`).
+
+| Concern | Ruling | Evidence |
+| --- | --- | --- |
+| Plan | Cloud **Start from $10/mo**, never Free | Free allows 2 Functions against the repo's 3, freezes at limits, pauses after 1 week (`docs/appwrite-selfhost.md:78`, `https://appwrite.io/pricing.md`) |
+| Backend cost | $120/yr flat through 100K MAU; Pro $25/mo = $300/yr covers 200K MAU | Start includes 100K MAU, 80GB bandwidth, 10 Functions, daily backups, budget caps |
+| Media storage | BYO Drive/iCloud = $0 to us; bundled S3 ≈ $3,336/yr at 20% × 2GB of 100K MAU | B2 $6.95/TB/mo with 3x free egress (`https://www.backblaze.com/b2/cloud-storage-pricing.html`); two-plane design keeps media out of Appwrite (`docs/manual/04-sync.mdx`) |
+| Exit posture | `SyncBackend` seam, codecs, kill switches, device re-backfill, `.env` endpoint swap, self-host the same open-source stack | Real lock-in is identity (Appwrite Account on web + mobile), not the database (`openspec/changes/migrate-canonical-backend-to-appwrite/design.md:61-78`) |
+| Support | Managed Cloud removes the 8-item self-host checklist; Start has email support, no SLA until Enterprise | `docs/appwrite-selfhost.md`, `https://appwrite.io/pricing.md` |
+| Google | Google OAuth2 is first-class (`updateOAuth2Google`: clientId, clientSecret, prompt) among 30+ providers; Flutter SDK 28.6.1 with a Dart `OAuthProvider` example. Google Drive already ships as a media provider | `https://appwrite.io/docs/partners/project/oauth`, `https://appwrite.io/docs/sdks` |
+| Dev options | Dart SDK, CLI (`appwrite push`, multiple `--config-file` configs, CI mode), local self-host via Docker CLI or Kubernetes, MCP server, Terraform. Hosted dev/staging environments are **Pro + Enterprise only**, beta, 3 per project, 100-user cap — on Start use local self-host or a second project at +$5/mo | `https://appwrite.io/docs/advanced/environments`, `https://appwrite.io/docs/tooling/command-line/installation` |
+| Bundled-storage gap | `S3Provider` exists but is not registered in `cloudProvidersProvider` — only icloud and gdrive are | `lib/core/sync/providers/s3_provider.dart:59`, `lib/core/providers/sync_providers.dart:60-85` |
+
+Monetization is unchanged — the $4.20–$9.99 offering range at `CLAUDE.md:145` still stands. Cutover remains blocked by owner-gated provisioning and Phase M physical-device proof (`openspec/changes/migrate-canonical-backend-to-appwrite/tasks.md:76-86`); this ruling changes no code.
 
 ## Loss function — the ranked tiebreaker
 
@@ -500,6 +517,71 @@ To ensure services are easily discoverable and to prevent monolithic dependency 
 2. **Provider Colocation:** The Riverpod provider for a service (e.g., `final myServiceProvider = Provider(...)`) MUST be defined at the bottom of the exact same file as the service class itself.
 3. **No Feature-Scattering:** Do not hide core service providers inside `lib/features/*/providers/` (like the misplaced `achievementServiceProvider`).
 4. **Deprecate the Monolith:** Stop appending new providers to the massive 600+ line `lib/core/providers.dart`. Colocate them instead.
+
+## Feature colocation — where code goes
+
+Introduced 2026-09-04 (colocation migration). The codebase is **feature-first**:
+every feature owns all of its code in one folder under `lib/features/<feature>/`.
+A contributor should never have to hunt across `core/`, `models/`, and three
+different feature folders to change one screen.
+
+### The layout
+
+```
+lib/features/<feature>/
+  screens/      # top-level route widgets (one file per route)
+  widgets/      # feature-internal components (dumb, dispatch intents)
+  providers/    # Riverpod providers for this feature ONLY
+  state/        # state machines (Machine<S,E>), blocs, events, state
+  domain/       # feature-owned data types, enums, invariants
+```
+
+Not every feature needs every subfolder — use only what the feature actually
+has. A small feature may be a single `foo_screen.dart`. A large one (see
+`features/moves/`) fills all five. **The rule is colocation, not depth.**
+
+### The decision tree — "where does this new code go?"
+
+1. **Does it serve exactly one feature?** → it lives in that feature's folder,
+   in the matching subfolder. A `MoveDetail` caption widget →
+   `features/moves/widgets/`. A combo domain type → `features/combos/domain/`.
+2. **Is it imported by 3+ unrelated features with no domain concept of its own?**
+   → `lib/core/` (design, platform, database infra, sync engine, nav
+   primitives, pure utils). If you can name the feature it serves, it does NOT
+   qualify.
+3. **Is it a Riverpod provider?** → colocate it in the SAME file as the thing
+   it provides (service file, or the feature's `providers/` folder). Never append
+   to the `lib/core/providers.dart` monolith.
+4. **Is it a truly cross-cutting UI primitive (button, dialog, nav shell)?**
+   → `lib/shared/widgets/`. Prove 3+ unrelated features use it first.
+
+### What stays in `lib/core/`
+
+`core/` is the **kernel**, not a dumping ground. It holds only:
+- `design/` — tokens, color roles, icons, theme (the design system)
+- `platform/` — native/web/io abstractions
+- `database/` — Drift DB, tables, DAOs (infra, not domain)
+- `sync/` — sync engine: backends, codecs, transport
+- `navigation/` — `AppScreen`, bands, morph page, route observer
+- `utils/` — pure functions (clock, time format, diagnostics)
+
+If a `core/` file is feature-specific, it is a straggler — move it to its feature.
+
+### Tests colocate
+
+A test lives next to the code it tests:
+`features/moves/state/move_detail/machine_test.dart`. The `test/` mirror is
+being folded into `lib/` co-location; until then, mirror the `lib/` feature path
+under `test/`.
+
+### Why
+
+Contribution friction was the defect: a programmer opening the repo could not
+tell where to put code or where a feature's logic actually lived. Colocation
+makes the data→state→UI pipeline visible inside one folder, matches the
+XState/Effect.ts compositional speed the product needs, and keeps `core/` a
+thin, honest kernel. A feature you can't find in one folder is a feature you
+can't change safely.
 
 ## Where to look
 

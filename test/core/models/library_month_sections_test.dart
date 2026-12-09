@@ -1,5 +1,5 @@
-import 'package:breakdex/core/models/library_month_sections.dart';
-import 'package:breakdex/core/models/library_sort.dart';
+import 'package:breakdex/features/moves/domain/library_month_sections.dart';
+import 'package:breakdex/features/moves/domain/library_sort.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A stand-in for a library item: all the bucketing cares about is a date.

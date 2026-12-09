@@ -1,5 +1,5 @@
-import 'package:breakdex/core/models/add_flow_order.dart';
-import 'package:breakdex/core/models/move_creation.dart';
+import 'package:breakdex/features/moves/domain/add_flow_order.dart';
+import 'package:breakdex/features/moves/domain/move_creation.dart';
 import 'package:breakdex/core/services/settings_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';

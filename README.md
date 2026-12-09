@@ -1,15 +1,29 @@
-<h1 align="center">Breakdex</h1>
+# Breakdex Flutter
 
-<p align="center">
-  <em>Breakdex is a way how you can organize your dance knowledge. The exact scenario's, you have some practice fottage in the gallery and you'd like to review them in batch. We offer a fully customizable expandable modular system WIP</em>
-</p>
+A Flutter move catalog that reviews practice clips on a spaced-repetition schedule.
 
-<p align="center">
-  <a href="https://github.com/stussysenik/breakdex-flutter/actions/workflows/release.yml">
-    <img src="https://github.com/stussysenik/breakdex-flutter/actions/workflows/release.yml/badge.svg" alt="Release">
-  </a>
-  <img src="https://img.shields.io/badge/Flutter-3.x-02569B?logo=flutter" alt="Flutter">
-  <img src="https://img.shields.io/badge/license-ISC-blue" alt="License">
-</p>
+**Reviewed 2026-11-27** · 2026-03-03 → 2026-11-24 · 480 commits
 
-Currently working on app distribution.
+- **What it is** — Dart app on Riverpod, Drift/SQLite and go_router, with native video export
+- **Focus** — batch-reviewing gallery footage instead of opening one clip at a time
+- **Learning outcome** — tag moves, assemble combos, and let the scheduler pick what to drill next
+- **Innovation** — AVFoundation export replaced ffmpeg_kit, keeping the video path inside the platform
+- **Build** — 266 days, 480 commits
+
+## Screenshots / evidence
+
+![Arsenal empty state — move filters above a four-tab bar](docs/screenshots/01_move_arsenal.png)
+
+## Run
+
+```bash
+flutter pub get
+flutter run
+flutter test
+flutter analyze
+```
+
+## Details
+
+- Version 1.16.0+19; `sqlite3` pinned to 2.9.4 so web/WASM and native share one ABI
+- Specs and roadmap live in `openspec/` and `ROADMAP.md`

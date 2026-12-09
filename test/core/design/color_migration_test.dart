@@ -7,7 +7,7 @@ import 'package:breakdex/core/design/colors.dart';
 import 'package:breakdex/core/design/theme.dart';
 import 'package:breakdex/core/models/learning_state.dart';
 import 'package:breakdex/core/services/settings_service.dart';
-import 'package:breakdex/features/combo_detail/widgets/status_tag.dart';
+import 'package:breakdex/features/combos/widgets/status_tag.dart';
 import 'package:breakdex/features/lab/widgets/achievement_tile.dart';
 
 /// What 2.5 actually had to prove.

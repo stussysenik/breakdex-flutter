@@ -3,7 +3,7 @@ title: Data Layer
 name: data
 order: 3
 status: verified
-verified: 5f89400
+verified: 8c6dc30
 watches:
   - lib/core/database/**
   - lib/core/data/**
@@ -29,7 +29,7 @@ This chapter defines the primitives, then reasons up: the layering, the migratio
 
 **DAO.** A `class XDao extends DatabaseAccessor<AppDatabase> with _$XDaoMixin`, annotated `@DriftAccessor(tables: [...])`, with `part 'x_dao.g.dart'`. It owns the queries for its tables — `select`, `into().insert`, `update().write`, `.watch()` streams. DAOs are the *only* layer that speaks SQL. Example: `MovesDao` (`daos/moves_dao.dart`) exposes `watchAll()`, `insertMove`, `archiveMove`, etc.
 
-**Schema version.** The single integer `AppDatabase.schemaVersion` (`database.dart`). **Currently `27`.** It is the monotonic counter that drives migrations: bump it by one for every schema change and add a matching `if (from < N)` block.
+**Schema version.** The single integer `AppDatabase.schemaVersion` (`database.dart`). **Currently `29`.** It is the monotonic counter that drives migrations: bump it by one for every schema change and add a matching `if (from < N)` block.
 
 **Migration.** The `MigrationStrategy` on `AppDatabase`: an `onCreate` (fresh install → `createAll()` + triggers) and an `onUpgrade(m, from, to)` that runs each `if (from < N)` block in order to walk a legacy DB forward to the current schema.
 
@@ -49,13 +49,13 @@ Four properties follow directly:
 
 ## Schema, tables, and the migration ladder
 
-`AppDatabase` (`database.dart`) is annotated `@DriftDatabase(tables: [...26 tables...], daos: [...18 DAOs...])`. The canonical ERD — moves↔fsrs_cards (1:1), moves↔reviews (1:N), combos↔combo_moves, sync_log tracking — lives in **[`../architecture.md`](../architecture.md)** and is not redrawn here. Read it for the entity graph; read this for the mechanics. (Note: that ERD's FSRS PK label and backend node are stale versus the live schema — see the index note below; a good first drift-check work order.)
+`AppDatabase` (`database.dart`) is annotated `@DriftDatabase(tables: [...27 tables...], daos: [...19 DAOs...])`. The canonical ERD — moves↔fsrs_cards (1:1), moves↔reviews (1:N), combos↔combo_moves, sync_log tracking — lives in **[`../architecture.md`](../architecture.md)** and is not redrawn here. Read it for the entity graph; read this for the mechanics. (Note: that ERD's FSRS PK label and backend node are stale versus the live schema — see the index note below; a good first drift-check work order.)
 
 The migration ladder is the schema's history, each rung an `if (from < N)`:
 
 ```dart
 @override
-int get schemaVersion => 27;
+int get schemaVersion => 29;
 
 onUpgrade: (m, from, to) async {
   if (from < 5)  await m.addColumn(moves, moves.originalVideoName);
@@ -71,6 +71,8 @@ onUpgrade: (m, from, to) async {
   if (from < 25) { /* deck_moves.updated_at LWW clock (4.7) */ }
   if (from < 26) { /* deleted_at soft-hide on moves/combos/combo_moves/decks/deck_moves (4.8) */ }
   if (from < 27) { /* note-entry updated_at + deleted_at (4.9) */ }
+  if (from < 28) { /* asset copy identity: collapse duplicates, then index (D7) */ }
+  if (from < 29) { await m.createTable(userProfiles); /* additive private profile mirror */ }
   await _backfillReviewSnapshots();
   await _installIntegrityTriggers();  // re-run every upgrade — triggers are IF NOT EXISTS
 }
@@ -191,7 +193,7 @@ Because it is `sealed`, a `switch` over it is exhaustively checked by the compil
 
 ## Indexes
 
-- `../architecture.md` — the canonical ERD and data-flow diagrams. **Known drift:** its FSRS PK label (`moveId`) and storage node predate the composite `(entityId, entityType)` key and the Appwrite backend; read this chapter for the current mechanics until the ERD is refreshed.
+- `../architecture.md` — the canonical system-context, ERD, two-plane, lifecycle and data-flow diagrams. Refreshed to the polymorphic `(entityId, entityType)` FSRS key and the Appwrite TablesDB backend; read this chapter for the mechanics.
 - `lib/core/database/database.dart` — `schemaVersion`, `MigrationStrategy`, integrity triggers.
 - `lib/core/database/tables/` — hand-written table definitions (schema source of truth).
 - `lib/core/database/daos/` — DAO pattern; regenerate `.g.dart` after edits.

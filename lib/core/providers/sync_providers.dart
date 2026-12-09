@@ -76,6 +76,22 @@ final cloudProvidersProvider = StreamProvider<List<CloudProvider>>((final ref) {
             } on Object catch (_) {}
           }
           providers.add(gdriveProvider);
+        case 's3':
+          // Structural provider only: registration completes the registry. Real
+          // SigV4/multipart I/O is a separate, owner-credential-gated task, so no
+          // setup UI creates this row yet and the sync engine must not treat an
+          // S3 row as a verified sink until that lands.
+          if (row.configJson != null) {
+            try {
+              final config = S3ProviderConfig.fromJson(
+                jsonDecode(row.configJson!) as Map<String, dynamic>,
+              );
+              providers.add(S3Provider(config: config));
+            } on Object catch (_) {
+              // Malformed config: skip this sink; other providers still load.
+            }
+          }
+          break;
         default:
           break;
       }

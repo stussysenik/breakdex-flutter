@@ -39,13 +39,28 @@ android {
             // Signing with the debug keys for now, so `flutter run --release` works.
             signingConfig = signingConfigs.getByName("debug")
 
-            // TODO: Enable after testing on a real device with Firebase + Play Core
-            // isMinifyEnabled = true
-            // isShrinkResources = true
-            // proguardFiles(
-            //     getDefaultProguardFile("proguard-android-optimize.txt"),
-            //     "proguard-rules.pro"
-            // )
+            // Ship arm64-v8a only: strips the armeabi-v7a + x86_64 sqlite3.so
+            // (~2.9MB) so the release APK lands under the 30MB budget. Debug
+            // keeps all ABIs for emulator compatibility.
+            ndk {
+                abiFilters.add("arm64-v8a")
+            }
+        }
+    }
+
+    // Strip prebuilt JNI libs for ABIs we don't ship. sqlite3_flutter_libs
+    // bundles libsqlite3.so for all four ABIs inside its AAR; ndk.abiFilters
+    // only governs source-built native code, so it won't drop these. arm64-v8a
+    // covers virtually every device in the field; dropping armeabi-v7a + x86_64
+    // shaves ~2.9MB off the release APK to land under the 30MB budget.
+    packaging {
+        jniLibs {
+            excludes += listOf(
+                "lib/armeabi-v7a/libsqlite3.so",
+                "lib/armeabi-v7a/libdatastore_shared_counter.so",
+                "lib/x86_64/libsqlite3.so",
+                "lib/x86_64/libdatastore_shared_counter.so",
+            )
         }
     }
 

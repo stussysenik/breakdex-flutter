@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:breakdex/core/design/spacing.dart';
-import 'package:breakdex/core/navigation/app_router.dart';
+import 'package:breakdex/app/router.dart';
 import 'package:breakdex/core/navigation/settings_section_page.dart';
 
 /// Drives [SettingsSectionTransition] at a fixed point of both animations so

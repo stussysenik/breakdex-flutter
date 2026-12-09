@@ -73,3 +73,8 @@ review-launcher-design.png
 
 # E2E run artifacts — screenshots are evidence for one run, not source.
 e2e-screenshots/
+
+# Nix
+result
+result-*
+.direnv/

@@ -3,7 +3,7 @@ title: Sync
 name: sync
 order: 4
 status: verified
-verified: ceb9c79
+verified: 4db8e12
 watches:
   - lib/core/sync/**
   - lib/core/services/sync_service.dart
@@ -135,7 +135,7 @@ Note `BackgroundSyncManager` is a scheduling **stub** — the engine is fully fu
 
 Video bytes are canonical on **each user's own Google Drive quota** (design D4). This is the cheapest structure at scale — cost to the operator scales toward zero, and users already own their data. `GDriveProvider` (`lib/core/sync/providers/gdrive_provider.dart`) uses `DriveApi.driveFileScope` (file-level, not the broad `drive` scope — the security posture in root `CLAUDE.md`), storing videos content-addressable under `Breakdex/<contentHash>.mp4` so the web studio can play them with the user's own OAuth token.
 
-The backend stores **metadata + Drive pointers + content hashes only**, exactly as `SyncRecord` models. Locality is a first-class product concept: every video has a visible `device-only` / `cloud` / `both` state driven by the manifest and on-demand downloader. Appwrite Storage is an *additive-later* sink (thumbnails first, behind a flag, through the existing `CloudProvider` fan-out) — never the primary store.
+The backend stores **metadata + Drive pointers + content hashes only**, exactly as `SyncRecord` models. Locality is a first-class product concept: every video has a visible `device-only` / `cloud` / `both` state driven by the manifest and on-demand downloader. Appwrite Storage is an *additive-later* sink (thumbnails first, behind a flag, through the existing `CloudProvider` fan-out) — never the primary store. `S3Provider` now has real SigV4 I/O (`s3_sigv4.dart`: signed HEAD verify, PUT/GET, multipart over 5 MB) for S3/R2/MinIO, but it is **code only**: the setup UI still renders `comingSoon`, no off-device copy is claimed, and task 8.4 stays unticked until owner credentials and a live endpoint proof land.
 
 ## Appwrite topology and env conventions
 
@@ -155,7 +155,7 @@ Sync is a **strangler-fig in progress**; do not read the contract's shipped stat
 
 - The **contract, codec, backfill, dual-read merge, per-entity cursor, and whole-second LWW** are shipped and provider-neutral.
 - The **only concrete `SyncBackend` adapter in `lib/`** is now `AppwriteSyncBackend` (`lib/core/sync/backends/`, design D6), over the swappable `AppwriteTransport` seam (`AppwriteFunctionsTransport` for Function executions, plus direct `TablesDB`/Realtime reads for the append-only log and derived cards). It reached parity with the retired `ConvexSyncBackend` in Phase 2.3 (formal parity gate in `appwrite_sync_backend_test.dart`), so the Convex adapter and the `convex/` Functions were **deleted in Phase 2.4** (design D1 — superseded; git history preserves them). Around it: the declarative schema (`appwrite.config.json`, Phase 1.1) and the server Functions `sync-push`/`sync-pull` (Dart, in `functions/`, Phases 1.2–1.3) it calls.
-- The **live metadata path is still Firestore, but the Appwrite seam is now wired for every entity — all pref-OFF by default.** `SyncService` still imports `cloud_firestore`/`firebase_storage` (the running legacy leg), and beside it the overnight wave landed the full strangler ladder: `moves` (4.1–4.3, the template), `combos`/`comboMoves` (4.4), `reviewEvents` (4.5 — append-only, upserts only, never a tombstone), `fsrsCards` (4.6 — pull-only, derived), `decks`/`deckMoves` (4.7), inbound tombstone application (4.8), and the Appwrite-only note-entry pair (4.9). Each pair has its own `sync.<entity>.dualWrite.enabled` / `dualRead.enabled` kill-switch (every gate defaults `false`; flipping a switch off is the instant rollback) and per-entity backend cursors. The backfill service grew the matching `backfillCombos`/`backfillReviews`/`backfillDecks`/note-entry methods, still read-only against Drift. Until the owner's Phase-M soak flips the prefs, device behavior is byte-identical to pre-wave — the wiring is shipped, the cutover is not.
+- The **metadata path is Appwrite-only**: Firebase Auth/Firestore/Storage were excised in `excise-firebase-and-restore-compile-speed`, and `firebase_conformance_test.dart` bans their imports under `lib/`. The overnight wave landed the full strangler ladder: `moves` (4.1–4.3, the template), `combos`/`comboMoves` (4.4), `reviewEvents` (4.5 — append-only, upserts only, never a tombstone), `fsrsCards` (4.6 — pull-only, derived), `decks`/`deckMoves` (4.7), inbound tombstone application (4.8), and the Appwrite-only note-entry pair (4.9). Each pair has its own `sync.<entity>.dualWrite.enabled` / `dualRead.enabled` kill-switch (every gate defaults `false`; flipping a switch off is the instant rollback) and per-entity backend cursors. The backfill service grew the matching `backfillCombos`/`backfillReviews`/`backfillDecks`/note-entry methods, still read-only against Drift. Until the owner's Phase-M soak validates the cutover, every pref stays off — the wiring is shipped, the cutover is not.
 
 Backfill and ledger detail — snapshot-equality proofs, release provenance, entity sequencing — live in [`../hyperdata-ledger.md`](../hyperdata-ledger.md); this chapter does not duplicate them.
 

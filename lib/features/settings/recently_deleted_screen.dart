@@ -10,7 +10,7 @@ import 'package:breakdex/core/design/icons.dart';
 import 'package:breakdex/core/design/layout.dart';
 import 'package:breakdex/core/design/spacing.dart';
 import 'package:breakdex/core/design/typography.dart';
-import 'package:breakdex/core/models/move_archive_reason.dart';
+import 'package:breakdex/features/moves/domain/move_archive_reason.dart';
 import 'package:breakdex/core/providers.dart';
 import 'package:breakdex/shared/widgets/app_loader.dart';
 import 'package:breakdex/shared/widgets/app_screen.dart';

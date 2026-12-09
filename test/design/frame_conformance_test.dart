@@ -28,13 +28,13 @@ import 'package:flutter_test/flutter_test.dart';
 /// All five tabs joined 2026-07-29, which is why `docs/design/TOKENS.md` no
 /// longer carries a migration ledger — this table replaced it.
 const _onFrame = <String, String>{
-  'lib/features/add/add_screen.dart': 'tab root',
+  'lib/features/moves/screens/add_screen.dart': 'tab root',
   'lib/features/breakdex/breakdex_screen.dart': 'tab root',
   'lib/features/stats/stats_screen.dart': 'tab root',
   'lib/features/lab/lab_screen.dart': 'tab root',
   'lib/features/flow/flow_screen.dart': 'tab root',
-  'lib/features/move_list/move_list_screen.dart': 'tab root',
-  'lib/features/combos/combos_screen.dart': 'tab root',
+  'lib/features/moves/screens/move_list_screen.dart': 'tab root',
+  'lib/features/combos/screens/combos_screen.dart': 'tab root',
 
   // Detail routes joined 2026-08-01 (§4.2). The ruling they were waiting on:
   // they are pushed *inside* the shell branch, so band 4 is still there and the
@@ -42,10 +42,10 @@ const _onFrame = <String, String>{
   // (`Navigator.canPop`) rather than taking as a per-screen flag. A tab root
   // cannot pop, so it cannot show a back control that does nothing; a pushed
   // screen cannot forget one.
-  'lib/features/move_detail/move_detail_screen.dart': 'pushed in shell',
-  'lib/features/combo_detail/combo_detail_screen.dart': 'pushed in shell',
+  'lib/features/moves/screens/move_detail_screen.dart': 'pushed in shell',
+  'lib/features/combos/screens/combo_detail_screen.dart': 'pushed in shell',
   'lib/features/lab/lab_detail_screen.dart': 'pushed in shell',
-  'lib/features/move_category/move_category_screen.dart': 'pushed in shell',
+  'lib/features/moves/screens/move_category_screen.dart': 'pushed in shell',
 
   // Settings joined 2026-08-01 (§4.3). The first screens pushed on the **root**
   // navigator, outside the shell — so the frame stopped assuming band 4 exists
@@ -67,9 +67,9 @@ const _onFrame = <String, String>{
   'lib/features/auth/auth_screen.dart': 'default form — one short sign-in form',
   'lib/features/party/party_screen.dart':
       'fill form — loading/error/data branches share one frame',
-  'lib/features/move_analysis/move_analysis_screen.dart':
+  'lib/features/moves/screens/move_analysis_screen.dart':
       'fill form — two panes plus a pinned toolbar, never one scroll',
-  'lib/features/create_combo/create_combo_screen.dart':
+  'lib/features/combos/screens/create_combo_screen.dart':
       'default form under a saving veil; rename moved title → action',
   'lib/features/dev/sync_cutover_panel.dart':
       'default form — a dev surface is still a screen',
@@ -81,7 +81,7 @@ const _onFrame = <String, String>{
   'lib/features/battle/battle_screen.dart':
       'fill form — one screenful, timer above and rating row below; guarded '
       'while a battle is active',
-  'lib/core/navigation/app_router.dart':
+  'lib/app/router.dart':
       'default form — the web degradation for /video-editor is a screen, and '
       'its empty AppBar was only ever a way back; the redirect surface stopped '
       'building a Scaffold, because a frame between two routes is not a screen',
@@ -90,7 +90,7 @@ const _onFrame = <String, String>{
   // category it shows IS an address, and it had a title and a way back — so it
   // is a screen. What is dark is the *content*, not the frame: the media
   // surround and the mode row live inside the content band.
-  'lib/features/instax_viewer/instax_viewer_screen.dart':
+  'lib/features/moves/instax_viewer/instax_viewer_screen.dart':
       'fill form — a dark content band over one category, with the view-mode '
       'row inside that band because it is a control over the media',
 
@@ -145,9 +145,15 @@ const _frameless = <String, String>{
   'lib/dev/dev_preview_gallery.dart':
       'a wall of framed screens; same ruling as the harness it lists. Its title '
       'and brightness switch are content, because a band here frames the frames.',
-  'lib/main.dart':
-      'the boot-failure surface: it exists precisely when the app did not, so '
-      'there is no shell, no router and no frame to build it from.',
+  // The root app widget's boot-gate overlay: while core gates are clearing it
+  // shows a determinate splash (progress + ETA), and once the shell is ready it
+  // renders the framed app. It exists before the frame does, so it has no
+  // bands. main.dart used to own this surface; it now holds only the boot
+  // sequence, so the ruling moved to lib/app/app.dart.
+  'lib/app/app.dart':
+      'the boot-gate splash: it renders before the shell exists, showing a '
+      'determinate progress surface, then hands off to the framed app — no '
+      'bands, because there is no frame yet to hang them from.',
 
   // Ruled 2026-08-01 (§4.4 batch 3). An editor is not a screen: it is a
   // full-bleed surface that owns a video and holds unsaved work, and its bar
@@ -155,7 +161,7 @@ const _frameless = <String, String>{
   // Scaffold in the cluster; `simplified_video_editor_screen.dart` used to
   // build a second one inside it and now builds no chrome at all, which is
   // why it is in no table.
-  'lib/features/video_editor/video_editor_screen.dart':
+  'lib/features/moves/video_editor/video_editor_screen.dart':
       'the editing surface both editors share: no bands, one Material surface, '
       'and a FAB that switches which editor is on it.',
 };
