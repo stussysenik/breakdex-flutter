@@ -141,3 +141,13 @@ NOT PROVEN: iOS/Android builds inside the shell, and `verify.sh` was not run bec
 product code changed. Version delta is deliberate and named in `flake.nix`: the repo pins Flutter
 3.41.3 (`.metadata`, CI) and Node 20 (`release.yml:25`), while nixpkgs ships 3.41.9 and dropped
 Node 20 at EOL (2026-04-30). Nothing pushed.
+
+## 2026-12-09 — test mirror reconciled to the real feature tree
+
+Moved 19 test files out of six legacy feature dirs (`add`, `instax_viewer`, `move_category`,
+`move_detail`, `move_list`, `video_editor`) into the paths they actually test, with `git mv` so
+history follows: `test/features/moves/{screens,widgets,providers,domain,video_editor,instax_viewer}/`,
+`test/core/data/`, and `test/core/providers/`. Nothing deleted; only empty source dirs removed.
+`./verify.sh` → ALL GATES PASSED, exit 0 (1487 pass / 3 skip). NOT PROVEN: the gate's standing
+footer (device behavior, web build, live Appwrite sync, non-active OpenSpec strict validity,
+semantic match of ticks). No task ticked, nothing pushed.
